@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+## [0.1.1] – 2026-11-29
+
 ### Behoben
 
 - `twistedgreen parameter`: Bei Abbildern, die nicht in der Schalterdatei stehen, galten für
@@ -52,5 +54,6 @@ von MDT getestet (Masken 0701 und 0705, System 7).
   sind an echten Geräten belegt; andere werden bewusst abgelehnt.
 - Die Oberfläche gibt es nur auf Deutsch.
 
-[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.1.0...HEAD
+[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/quompacc/twistedgreen/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/quompacc/twistedgreen/releases/tag/v0.1.0
