@@ -1,0 +1,11 @@
+/target/
+node_modules/
+/app/dist/
+/app/.testdaten/
+/app/test-results/
+/app/playwright-report/
+# Herstellerkataloge, Geräteabbilder und Projekte gehören nicht ins Repo
+*.knxprod
+*.knxproj
+/produktkatalog/
+/backups/

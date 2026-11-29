@@ -1,0 +1,101 @@
+# TwistedGreen
+
+Herstellerneutrales Konfigurationswerkzeug für KNX-Anlagen, für Linux (Rust-Kern, Oberfläche mit
+Tauri + Svelte). Es liest die Produktkataloge der Hersteller (`.knxprod`), zeigt Parameter und
+Kommunikationsobjekte wie die ETS, verwaltet ein Projekt (Geräte, Parameter, Gruppenadressen,
+Verknüpfungen), liest Geräte über KNXnet/IP ein und kann sie programmieren.
+
+*A vendor-neutral configuration tool for KNX installations on Linux. The user interface and the
+documentation are currently German only.*
+
+> **⚠ Nutzung auf eigenes Risiko.** Getestet ist das Werkzeug bisher ausschließlich an einer
+> einzigen Anlage mit Geräten von **MDT**. Programmieren schreibt in den Speicher echter Geräte; ein
+> Fehler kann ein Gerät bis zur Neuprogrammierung mit der ETS unbrauchbar machen. Es gibt keinerlei
+> Gewährleistung (siehe [LICENSE](LICENSE), Abschnitte 15 und 16).
+
+TwistedGreen ist ein unabhängiges Projekt und steht in keiner Verbindung zur KNX Association.
+„KNX“ und „ETS“ sind Marken der KNX Association cvba.
+
+## Grundsatz
+
+Das Werkzeug benutzt nur, was KNX für alle Hersteller gleich festlegt: das XML-Schema der Kataloge
+und die Stammdaten `knx_master.xml` (Masken, Tabellenformate, Ladeprozeduren). Im Kern steckt kein
+Wissen über einzelne Geräte oder Hersteller. Was es nicht versteht, meldet es als Fehler, statt es
+stillschweigend zu übergehen.
+
+## Stand
+
+Belegt an echten Geräten (MDT, Masken 0701 und 0705, System 7):
+
+- Kataloge streng lesen: über 1000 Applikationen von 22 Herstellern ohne Befund
+- Parameter auswerten (Sichtbarkeit, Fallunterscheidungen, aktive Objekte) und ändern
+- Speicherabbild erzeugen: für 36 eingelesene Geräte bitgenau gleich dem Gerät
+- Geräte über KNXnet/IP-Tunneling einlesen
+- Programmieren („nur Änderungen“ oder vollständig) mit Vorab-Prüfung und Nachkontrolle; damit
+  wurden 35 Geräte einer Anlage umprogrammiert (Schalt-, Jalousieaktoren, Binäreingänge,
+  Präsenzmelder, Glastaster)
+- Nachgewiesene Tabellenformate: `AddressTable_Bcu1`, `AssociationTable_M112`,
+  `GroupObjectTable_M112`. Andere Formate lehnt das Werkzeug bewusst ab, bis ein echtes Gerät sie
+  belegt.
+
+Noch nicht möglich:
+
+- Applikationen mit Modulen, Wiederholungen (`Repeat`) und Allocators: werden angezeigt, aber nicht
+  ausgewertet (betrifft viele neuere Geräte anderer Hersteller)
+- Rechenregeln der Hersteller (JavaScript); beteiligte Parameter sind gesperrt
+- Geräte, die ein ETS-Plug-in brauchen
+- KNX Secure, passwortgeschützte ETS-Projekte
+- Gruppentelegramme senden
+
+## Bauen
+
+Voraussetzungen: Rust (Edition 2024), Node.js, die Tauri-Abhängigkeiten für Linux (WebKitGTK).
+
+```bash
+cargo build --release                 # Kern, Busanbindung, Kommandozeile `twistedgreen`
+cd app && npm install && npm run tauri build   # Oberfläche
+```
+
+Kataloge (`.knxprod`) lädt man beim jeweiligen Hersteller; sie sind urheberrechtlich geschützt und
+deshalb nicht Teil des Repos.
+
+## Benutzen
+
+Kommandozeile (Auswahl, `twistedgreen --help` zeigt alles):
+
+```bash
+twistedgreen pruefen <Kataloge/Ordner> [--apps] [--inventar]   # Kataloge streng lesen
+twistedgreen app <Applikations-Id> --katalog <…>              # Segmente, Tabellen, Ladeprozedur
+twistedgreen bus lesen <PA> --schnittstelle <IP> --katalog <…> --abbilder <Ordner>
+twistedgreen bus programmieren <PA> --projekt <…> --schnittstelle <IP> --katalog <…> --abbilder <…>
+```
+
+`bus programmieren` ist ohne weitere Angabe nur ein **Probelauf**: Er zeigt, was geschrieben würde,
+und berührt den Bus nicht. Geschrieben wird erst mit `--bestaetigen <PA>`. In der Oberfläche ist
+Programmieren gesperrt, solange sie nicht mit `--programmieren` gestartet wurde. Details zur
+Oberfläche: [app/LIESMICH.md](app/LIESMICH.md).
+
+Empfehlung für den ersten Versuch: ein Gerät einlesen, im Reiter „Abgleich“ prüfen, dass das
+Projekt exakt dem Gerät entspricht, dann eine einzelne harmlose Parameteränderung programmieren und
+wieder zurücknehmen.
+
+## Tests
+
+```bash
+cargo test --release
+cd app && npm test
+```
+
+Ein Teil der Tests vergleicht mit echten Geräteabbildern und Herstellerkatalogen. Diese Daten sind
+privat bzw. urheberrechtlich geschützt und nicht im Repo; die betroffenen Tests werden dann
+übersprungen (mit Hinweis auf der Fehlerausgabe).
+
+## Mitmachen
+
+Am meisten hilft, wer **Geräte anderer Hersteller** besitzt: Gerät einlesen (nur lesend) und
+melden, ob der Abgleich mit dem Projekt bzw. der ETS übereinstimmt oder wo das Werkzeug aussteigt.
+Bitte dabei keine Abbilder mit Seriennummern öffentlich anhängen, ohne das zu wollen.
+
+## Lizenz
+
+GPL-3.0-or-later, siehe [LICENSE](LICENSE).

@@ -1,0 +1,8 @@
+[package]
+name = "twistedgreen-bus"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Busanbindung ueber KNXnet/IP-Tunneling: Geraete lesen (Geraetebeschreibung, Properties, Speicher)"
+
+[dependencies]
