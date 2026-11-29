@@ -3,7 +3,8 @@
 export const PRODUKT = {
   name: "TwistedGreen",
   untertitel: "Freies Inbetriebnahme-Werkzeug für KNX",
-  version: "0.1.0",
+  // Aus app/package.json (vite.config.ts), damit sie nie von der Paketversion abweicht.
+  version: __APP_VERSION__,
   hinweis:
     "Kein Produkt der KNX Association. KNX ist eine eingetragene Marke der KNX Association cvba und wird hier nur genannt, um den Zweck zu beschreiben.",
 };

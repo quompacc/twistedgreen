@@ -6,6 +6,20 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+## [0.2.0] – 2026-11-29
+
+### Neu
+
+- **Programmieren in der Oberfläche freischalten:** Menü Projekt › „Programmieren freischalten …“
+  mit Bestätigung des Risikos. Die Freischaltung gilt nur bis zum Schließen der Anwendung und wird
+  nie gespeichert; „Programmieren sperren“ nimmt sie sofort zurück, die Statusleiste zeigt den
+  Zustand. Damit lassen sich die installierten Pakete ohne Startparameter nutzen. Vor jedem
+  Schreiben zeigt die Anwendung weiterhin den Probelauf. `--programmieren` funktioniert weiter.
+
+### Behoben
+
+- Der Dialog „Über TwistedGreen“ zeigte fest Version 0.1.0; die Version kommt jetzt aus dem Paket.
+
 ## [0.1.1] – 2026-11-29
 
 ### Behoben
@@ -54,6 +68,7 @@ von MDT getestet (Masken 0701 und 0705, System 7).
   sind an echten Geräten belegt; andere werden bewusst abgelehnt.
 - Die Oberfläche gibt es nur auf Deutsch.
 
-[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.1.1...HEAD
+[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/quompacc/twistedgreen/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/quompacc/twistedgreen/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/quompacc/twistedgreen/releases/tag/v0.1.0

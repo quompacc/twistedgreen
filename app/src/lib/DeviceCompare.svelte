@@ -39,7 +39,7 @@
     <button
       class="btn"
       disabled={!gateway || busy || !mayProgram || !compare}
-      title={mayProgram ? "Zeigt zuerst, was geschrieben würde" : "Programmieren ist in dieser Sitzung nicht freigegeben. Start mit --programmieren."}
+      title={mayProgram ? "Zeigt zuerst, was geschrieben würde" : "Programmieren ist nicht freigeschaltet: Menü Projekt › Programmieren freischalten …"}
       onclick={onprogram}
     >
       {programming ? "Gerät wird programmiert …" : "Programmieren …"}

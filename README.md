@@ -104,7 +104,9 @@ twistedgreen bus programmieren <PA> --projekt <…> --schnittstelle <IP> --katal
 
 `bus programmieren` ist ohne weitere Angabe nur ein **Probelauf**: Er zeigt, was geschrieben würde,
 und berührt den Bus nicht. Geschrieben wird erst mit `--bestaetigen <PA>`. In der Oberfläche ist
-Programmieren gesperrt, solange sie nicht mit `--programmieren` gestartet wurde. Details zur
+Programmieren gesperrt, bis man es über Menü Projekt › „Programmieren freischalten …“ freischaltet
+(mit Bestätigung des Risikos, gilt nur bis zum Schließen der Anwendung). Auch dann zeigt die
+Anwendung vor jedem Schreiben den Probelauf. Details zur
 Oberfläche: [app/LIESMICH.md](app/LIESMICH.md).
 
 Empfehlung für den ersten Versuch: ein Gerät einlesen, im Reiter „Abgleich“ prüfen, dass das

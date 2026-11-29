@@ -6,8 +6,9 @@ enthält selbst keine KNX-Logik: Alle Daten kommen fertig aufbereitet aus der Si
 anlegen, öffnen, speichern, prüfen). Namen, Parameter und Verknüpfungen lassen sich ändern. Der Reiter
 „Abgleich“ zeigt je Gerät, was eine Programmierung schreiben würde, und liest das Gerät auf Wunsch
 frisch vom Bus ein (Adresse der Schnittstelle in den Datenquellen). Programmieren ist eingebaut,
-aber gesperrt, solange die Anwendung nicht mit `--programmieren` gestartet wird; ohne diese Angabe
-wird über den Bus nur gelesen.
+aber gesperrt, bis es über Menü Projekt › „Programmieren freischalten …“ freigeschaltet wird (mit
+Bestätigung des Risikos, gilt nur bis zum Schließen). Der Startschalter `--programmieren` schaltet es
+gleich beim Start frei. Bis dahin wird über den Bus nur gelesen.
 
 ## Starten
 

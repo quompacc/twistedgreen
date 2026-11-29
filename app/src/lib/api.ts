@@ -52,6 +52,8 @@ export interface GroupFields {
 export const api = {
   status: () => call<Status>("status"),
   setSources: (sources: Sources) => call<Status>("set_sources", { sources }),
+  /** Programmieren fuer diese Sitzung freischalten oder sperren (wird nie gespeichert). */
+  setProgramming: (on: boolean) => call<Status>("set_programming", { on }),
   /** Die Geraeteabbilder im gewaehlten Ordner. */
   images: () => call<DeviceEntry[]>("devices"),
   product: (applicationId: string) => call<DeviceView>("product", { applicationId }),

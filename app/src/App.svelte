@@ -59,6 +59,9 @@
   let editError = $state<string | null>(null);
   let showSources = $state(false);
   let showAbout = $state(false);
+  // Freischalten des Programmierens: Dialog offen, Risiko bestaetigt.
+  let showUnlock = $state(false);
+  let unlockConfirmed = $state(false);
   let applying = $state(false);
   let initialPage = $state(0);
   let onlyChanged = $state(false);
@@ -203,6 +206,20 @@
     groupView = null;
     error = null;
     loading = false;
+  }
+
+  function openUnlock() {
+    unlockConfirmed = false;
+    showUnlock = true;
+  }
+
+  async function unlockProgramming() {
+    status = await api.setProgramming(true);
+    showUnlock = false;
+  }
+
+  async function lockProgramming() {
+    status = await api.setProgramming(false);
   }
 
   async function reload() {
@@ -512,6 +529,9 @@
         { label: "Projekt prüfen", action: checkProject, disabled: !project, separator: true },
         { label: "Datenquellen …", action: () => (showSources = true), separator: true },
         { label: "Kataloge neu einlesen", action: refresh },
+        status?.programming
+          ? { label: "Programmieren sperren", action: lockProgramming, separator: true }
+          : { label: "Programmieren freischalten …", action: openUnlock, separator: true },
       ],
     },
     {
@@ -875,6 +895,7 @@
       {/if}
     </span>
     <span class="right">
+      {#if status?.programming}<span class="unlocked" title="Programmieren ist für diese Sitzung freigeschaltet (Menü Projekt › Programmieren sperren)">Programmieren freigeschaltet</span> · {/if}
       {#if project}{project.deviceCount} Geräte · {project.groupAddressCount} Gruppenadressen · {/if}{#if status}{status.applicationCount} Applikationen im Katalog{status.masterVersion ? ` · Stammdaten ${status.masterVersion}` : ""}{/if}
     </span>
   </footer>
@@ -902,12 +923,30 @@
   <ProgramDialog plan={programPlan} busy={planning} name={view?.name || selection.device.name} onfull={planProgram} onconfirm={program} onclose={() => (programPlan = null)} />
 {/if}
 
+{#if showUnlock}
+  <div class="backdrop" role="presentation" onclick={() => (showUnlock = false)}></div>
+  <div class="dialog" role="dialog" aria-modal="true" aria-label="Programmieren freischalten">
+    <h2>Programmieren freischalten</h2>
+    <p>Programmieren schreibt in den Speicher echter Geräte. Ein Fehler kann ein Gerät außer Betrieb setzen, bis es neu programmiert ist.</p>
+    <ul class="small">
+      <li>Bisher nur an einer Anlage mit Geräten von MDT getestet (Masken 0701 und 0705).</li>
+      <li>Vor jedem Schreiben zeigt {PRODUKT.name} den Probelauf; geschrieben wird erst mit dem Knopf „… jetzt programmieren“.</li>
+      <li>Die Freischaltung gilt nur bis zum Schließen der Anwendung.</li>
+    </ul>
+    <label class="confirm"><input type="checkbox" bind:checked={unlockConfirmed} /> Ich habe das gelesen und programmiere auf eigenes Risiko.</label>
+    <div class="end">
+      <button class="btn" onclick={() => (showUnlock = false)}>Abbrechen</button>
+      <button class="btn primary" disabled={!unlockConfirmed} onclick={unlockProgramming}>Freischalten</button>
+    </div>
+  </div>
+{/if}
+
 {#if showAbout}
   <div class="backdrop" role="presentation" onclick={() => (showAbout = false)}></div>
   <div class="dialog" role="dialog" aria-modal="true" aria-label="Über {PRODUKT.name}">
     <h2>{PRODUKT.name}</h2>
     <p>{PRODUKT.untertitel}</p>
-    <p class="small">Version {PRODUKT.version} · Vorabversion: Projekt bearbeiten, Geräte einlesen und abgleichen. Programmieren nur mit ausdrücklicher Freigabe beim Start.</p>
+    <p class="small">Version {PRODUKT.version} · Vorabversion: Projekt bearbeiten, Geräte einlesen und abgleichen. Programmieren erst nach ausdrücklicher Freischaltung (Menü Projekt).</p>
     <p class="small">{PRODUKT.hinweis}</p>
     <div class="end"><button class="btn primary" onclick={() => (showAbout = false)}>Schließen</button></div>
   </div>
@@ -995,6 +1034,16 @@
     border-radius: 10px;
     background: var(--band);
     flex: none;
+  }
+  .unlocked {
+    color: var(--warn-text);
+    font-weight: 600;
+  }
+  .confirm {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    margin: 12px 0 4px;
   }
   .about {
     flex: 1;

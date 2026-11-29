@@ -49,6 +49,12 @@ pub fn changes_settings(command: &str) -> bool {
 pub fn call(s: &mut Session, command: &str, args: &Value) -> Result<Value, String> {
     match command {
         "status" => json(s.status()),
+        // Programmieren fuer diese Sitzung freischalten oder sperren. Wird nie gespeichert: Nach einem
+        // Neustart ist es wieder gesperrt (ausser mit --programmieren).
+        "set_programming" => {
+            s.programming = flag(args, "on");
+            json(s.status())
+        }
         "set_sources" => {
             let sources: Sources = serde_json::from_value(args.get("sources").cloned().unwrap_or(Value::Null))
                 .map_err(|e| format!("Quellen nicht lesbar: {e}"))?;

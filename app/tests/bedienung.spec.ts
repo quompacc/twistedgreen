@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +18,9 @@ async function kern<T = unknown>(request: APIRequestContext, command: string, ar
 
 test.beforeEach(async ({ request }) => {
   await kern(request, "project_open", { path: PROJEKT });
+  // Der Testdienst startet mit --programmieren; ein Test, der die Freigabe zuruecknimmt, darf die
+  // anderen nicht beeinflussen.
+  await kern(request, "set_programming", { on: true });
 });
 
 async function width(l: Locator): Promise<number> {
@@ -580,6 +583,48 @@ test("Programmieren: Plan ansehen, bestaetigen, Nachkontrolle bestanden", async 
   await expect(dialog.getByRole("button", { name: "1.1.24 jetzt programmieren" })).toBeDisabled();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
+});
+
+test("Programmieren freischalten und sperren ueber das Menue", async ({ page, request }) => {
+  await kern(request, "set_programming", { on: false });
+  await openDevice(page, "1.1.24", "&tab=abgleich");
+  const knopf = page.getByRole("button", { name: "Programmieren …" });
+  await expect(knopf).toBeDisabled();
+  await expect(knopf).toHaveAttribute("title", /Programmieren freischalten/);
+  await expect(page.locator(".statusbar")).not.toContainText("Programmieren freigeschaltet");
+
+  // Freischalten verlangt die Bestaetigung des Risikos; Abbrechen aendert nichts.
+  await page.getByRole("button", { name: "Projekt", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Programmieren freischalten …" }).click();
+  const dialog = page.getByRole("dialog", { name: "Programmieren freischalten" });
+  await expect(dialog).toContainText("nur an einer Anlage mit Geräten von MDT getestet");
+  await expect(dialog.getByRole("button", { name: "Freischalten" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Abbrechen" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(knopf).toBeDisabled();
+
+  await page.getByRole("button", { name: "Projekt", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Programmieren freischalten …" }).click();
+  await expect(dialog.getByRole("checkbox")).not.toBeChecked();
+  await dialog.getByRole("checkbox").check();
+  await dialog.getByRole("button", { name: "Freischalten" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator(".statusbar")).toContainText("Programmieren freigeschaltet");
+  await expect(knopf).toBeEnabled();
+
+  // Sperren wirkt sofort.
+  await page.getByRole("button", { name: "Projekt", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Programmieren sperren" }).click();
+  await expect(knopf).toBeDisabled();
+  await expect(page.locator(".statusbar")).not.toContainText("Programmieren freigeschaltet");
+});
+
+test("Hilfe: Version stammt aus dem Paket", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Hilfe", exact: true }).click();
+  await page.getByRole("menuitem", { name: /^Über / }).click();
+  const version = JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8")).version;
+  await expect(page.getByRole("dialog")).toContainText(`Version ${version}`);
 });
 
 test("Programmieren: Geraet antwortet nicht, es wird nichts geschrieben", async ({ page }) => {
