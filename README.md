@@ -16,6 +16,19 @@ documentation are currently German only.*
 TwistedGreen ist ein unabhängiges Projekt und steht in keiner Verbindung zur KNX Association.
 „KNX“ und „ETS“ sind Marken der KNX Association cvba.
 
+## Bilder
+
+![Parameterseite eines Jalousieaktors: geänderte Werte markiert, Standardwert daneben](docs/bilder/parameter.png)
+
+| | |
+|---|---|
+| ![Kommunikationsobjekte eines Schaltaktors mit verknüpften Gruppenadressen](docs/bilder/objekte.png) | ![Gruppenadressen eines Glastasters mit Rolle und Objekt](docs/bilder/gruppenadressen.png) |
+| Kommunikationsobjekte mit Gruppenadressen | Gruppenadressen eines Geräts |
+| ![Abgleich: ein geändertes Byte zwischen Projekt und Gerät](docs/bilder/abgleich.png) | ![Parameterseite in dunkler Darstellung](docs/bilder/dunkel.png) |
+| Abgleich: was eine Programmierung schreiben würde | Dunkle Darstellung |
+
+Die Bilder zeigen ein Beispielprojekt mit vier MDT-Geräten.
+
 ## Grundsatz
 
 Das Werkzeug benutzt nur, was KNX für alle Hersteller gleich festlegt: das XML-Schema der Kataloge
