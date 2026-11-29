@@ -1,0 +1,49 @@
+# Änderungen
+
+Alle nennenswerten Änderungen an TwistedGreen. Format nach
+[Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach
+[Semantic Versioning](https://semver.org/lang/de/).
+
+## [Unveröffentlicht]
+
+## [0.1.0] – 2026-11-29
+
+Erste öffentliche Version. **Nutzung auf eigenes Risiko:** bisher nur an einer Anlage mit Geräten
+von MDT getestet (Masken 0701 und 0705, System 7).
+
+### Neu
+
+- **Kataloge:** strenges Lesen von Herstellerkatalogen (`.knxprod`) und `knx_master.xml`; alles
+  Unbekannte wird gemeldet. Über 1000 Applikationen von 22 Herstellern ohne Befund.
+- **Parameter:** Auswertung von Sichtbarkeit, Fallunterscheidungen und aktiven Objekten nach den
+  Regeln der ETS; Parameter ändern mit Prüfung von Grenzen und Typ.
+- **Projekt:** eigenes, lesbares Projektformat (JSON); Import aus ETS-Projekten (`.knxproj`, ohne
+  Passwort); Gruppenadressen, Bereiche, Gebäudestruktur, Umbenennen, Namen aus CSV übernehmen.
+- **Verknüpfungen:** Objekte mit Gruppenadressen verknüpfen, lösen, sendende Adresse festlegen;
+  Vorschläge aus den Beschreibungen der Adressen; Prüfung von Länge und Datenpunkttyp.
+- **Speicherabbild:** Parameter und Tabellen (Adress-, Zuordnungs-, Objekttabelle) erzeugen;
+  Abgleich Projekt gegen Gerät als Probelauf einer Programmierung.
+- **Bus:** KNXnet/IP-Tunneling; Geräte einlesen (Gerätebeschreibung, Properties, Speicher).
+- **Programmieren:** „nur Änderungen“ oder vollständig, mit Vorab-Lesung, Ladeprozedur aus dem
+  Katalog, Neustart und Nachkontrolle; nur nach ausdrücklicher Bestätigung der Geräteadresse.
+  Option „Reste früherer Einstellungen zurücksetzen“.
+- **Oberfläche:** Desktop-Anwendung (Tauri + Svelte) mit Topologie, Gruppenadressen, Katalog,
+  Parameterseiten, Kommunikationsobjekten und Abgleich; hell/dunkel; alle Bereiche verstellbar.
+- **Kommandozeile** `twistedgreen`: Kataloge prüfen, Applikationen und Masken anzeigen, Geräte
+  lesen und programmieren (ohne Bestätigung nur Probelauf), nachgebildete Schnittstelle zum Testen.
+- **Pakete:** Linux (deb, rpm, AppImage; x64 und ARM64), Windows (msi, setup.exe), macOS (dmg;
+  Apple Silicon und Intel), jeweils unsigniert.
+
+### Bekannte Grenzen
+
+- Applikationen mit Modulen, `Repeat` und Allocators werden angezeigt, aber nicht ausgewertet.
+- Rechenregeln der Hersteller (JavaScript) werden nicht ausgeführt; beteiligte Parameter sind
+  gesperrt.
+- Geräte, die ein ETS-Plug-in brauchen, KNX Secure und passwortgeschützte Projekte werden nicht
+  unterstützt.
+- Nur die Tabellenformate `AddressTable_Bcu1`, `AssociationTable_M112` und `GroupObjectTable_M112`
+  sind an echten Geräten belegt; andere werden bewusst abgelehnt.
+- Die Oberfläche gibt es nur auf Deutsch.
+
+[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/quompacc/twistedgreen/releases/tag/v0.1.0

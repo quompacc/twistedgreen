@@ -115,6 +115,10 @@ Am meisten hilft, wer **Geräte anderer Hersteller** besitzt: Gerät einlesen (n
 melden, ob der Abgleich mit dem Projekt bzw. der ETS übereinstimmt oder wo das Werkzeug aussteigt.
 Bitte dabei keine Abbilder mit Seriennummern öffentlich anhängen, ohne das zu wollen.
 
+## Änderungen
+
+Siehe [CHANGELOG.md](CHANGELOG.md).
+
 ## Lizenz
 
 GPL-3.0-or-later, siehe [LICENSE](LICENSE).
