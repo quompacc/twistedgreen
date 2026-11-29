@@ -238,6 +238,30 @@ impl Project {
         out
     }
 
+    /// Werte der Ansichten ohne Speicher, die das Projekt fuer das Geraet mit dieser Adresse kennt.
+    /// Diese Werte stehen in keinem Abbild; ohne sie gelten Vorgabewerte, und Seiten koennen fehlen.
+    /// `None`, wenn das Projekt kein Geraet mit dieser Adresse und dieser Applikation hat.
+    pub fn project_only_values(&self, address: &str, app: &AppProgram) -> Result<Option<Vec<(u32, Value)>>, String> {
+        let Some(placed) = self.devices().into_iter().find(|p| p.address().as_deref() == Some(address)) else {
+            return Ok(None);
+        };
+        if placed.device.application.as_deref() != Some(app.id.as_str()) {
+            return Ok(None);
+        }
+        let mut out = Vec::new();
+        for (ref_id, text) in &placed.device.parameters {
+            let Some(idx) = app.refs.iter().position(|r| r.id == *ref_id) else { continue };
+            let p = &app.params[app.refs[idx].param as usize];
+            if crate::codec::memory_bits(app, p)?.is_some() {
+                continue;
+            }
+            let v = crate::eval::parse_value(&app.types[p.type_idx as usize].kind, text)
+                .map_err(|e| format!("Projekt, Geraet {address}, Ansicht {ref_id}: {e}"))?;
+            out.push((idx as u32, v));
+        }
+        Ok(Some(out))
+    }
+
     pub fn device(&self, id: &str) -> Option<Placed<'_>> {
         self.devices().into_iter().find(|p| p.device.id == id)
     }

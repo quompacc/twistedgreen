@@ -6,6 +6,13 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- `twistedgreen parameter`: Bei Abbildern, die nicht in der Schalterdatei stehen, galten für
+  Ansichten ohne Speicher stillschweigend die Vorgabewerte; dadurch konnten ganze Seiten fehlen
+  (z. B. alle Tastenseiten eines Glastasters). Neu: `--projekt <Datei>` übernimmt diese Werte aus
+  dem Projekt, und ohne Quelle erscheint ein Hinweis.
+
 ## [0.1.0] – 2026-11-29
 
 Erste öffentliche Version. **Nutzung auf eigenes Risiko:** bisher nur an einer Anlage mit Geräten

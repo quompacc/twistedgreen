@@ -64,6 +64,10 @@ enum Command {
         /// Werte von Ansichten ohne Speicher (siehe `abbild --schalter`)
         #[arg(long)]
         schalter: Option<PathBuf>,
+        /// Projekt, aus dem die Werte von Ansichten ohne Speicher kommen, wenn die Schalterdatei das
+        /// Abbild nicht kennt (Geraet mit derselben Adresse und Applikation)
+        #[arg(long)]
+        projekt: Option<PathBuf>,
         /// Alle sichtbaren Parameter zeigen, nicht nur die vom Vorgabewert abweichenden
         #[arg(long)]
         alle: bool,
@@ -409,8 +413,8 @@ fn main() -> ExitCode {
         Command::Projekt { ausgabe, ets, name, katalog, abbilder, schalter } => {
             report(projekt(&ausgabe, ets.as_deref(), &name, katalog, abbilder, schalter))
         }
-        Command::Parameter { abbild, katalog, schalter, alle, sprache } => {
-            report(parameter(&abbild, &katalog, schalter.as_deref(), alle, &sprache))
+        Command::Parameter { abbild, katalog, schalter, projekt, alle, sprache } => {
+            report(parameter(&abbild, &katalog, schalter.as_deref(), projekt.as_deref(), alle, &sprache))
         }
         Command::Abbild { abbilder, katalog, segmente, schalter } => {
             report(abbild(&abbilder, &katalog, segmente, schalter.as_deref()))
@@ -680,6 +684,7 @@ fn load_device(
     file: &Path,
     lib: &Library,
     schalter: Option<&Path>,
+    projekt: Option<&Path>,
 ) -> Result<(String, twistedgreen_kern::model::AppProgram, DeviceMemory, Values), String> {
     let text = std::fs::read_to_string(file).map_err(|e| format!("{}: {e}", file.display()))?;
     let json: serde_json::Value = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", file.display()))?;
@@ -690,7 +695,9 @@ fn load_device(
         let a = u32::from_str_radix(addr, 16).map_err(|_| format!("Segmentadresse {addr}"))?;
         mem.segments.insert(a, hex(data.as_str().unwrap_or(""))?);
     }
+    let pa = json["pa"].as_str().unwrap_or("?").to_string();
     let mut project_only = Vec::new();
+    let mut source = None;
     if let Some(p) = schalter {
         let all: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(p).map_err(|e| format!("{}: {e}", p.display()))?)
             .map_err(|e| format!("{}: {e}", p.display()))?;
@@ -700,15 +707,45 @@ fn load_device(
                 let idx = app.refs.iter().position(|r| r.id == *ref_id).ok_or_else(|| format!("Ansicht {ref_id} unbekannt"))?;
                 project_only.push((idx as u32, Value::Int(v.as_i64().ok_or("Schalterwert ist keine ganze Zahl")?)));
             }
+            source = Some(format!("Schalterdatei {}", p.display()));
+        }
+    }
+    if source.is_none()
+        && let Some(p) = projekt
+    {
+        let project = twistedgreen_kern::project::Project::load(p)?;
+        match project.project_only_values(&pa, &app)? {
+            Some(v) => {
+                project_only = v;
+                source = Some(format!("Projekt {}", p.display()));
+            }
+            None => eprintln!("Hinweis: Das Projekt {} hat kein Geraet {pa} mit der Applikation {}.", p.display(), app.id),
+        }
+    }
+    // Ohne Quelle gelten fuer Ansichten ohne Speicher die Vorgabewerte. Steuern sie die Sichtbarkeit,
+    // fehlen Seiten oder es erscheinen falsche; das darf nicht unbemerkt bleiben.
+    if source.is_none() {
+        let mut memoryless = 0;
+        for r in &app.refs {
+            if twistedgreen_kern::codec::memory_bits(&app, &app.params[r.param as usize])?.is_none() {
+                memoryless += 1;
+            }
+        }
+        if memoryless > 0 {
+            eprintln!(
+                "Hinweis: Fuer {} sind die Werte von {memoryless} Ansichten ohne Speicher unbekannt; es gelten ihre Vorgabewerte. \
+                 Steuern sie die Sichtbarkeit, fehlen Seiten. Werte mit --schalter oder --projekt angeben.",
+                file.display()
+            );
         }
     }
     let values = Values::from_device(&app, &mem, &project_only)?;
-    Ok((json["pa"].as_str().unwrap_or("?").to_string(), app, mem, values))
+    Ok((pa, app, mem, values))
 }
 
-fn parameter(file: &Path, katalog: &[PathBuf], schalter: Option<&Path>, all: bool, lang: &str) -> Result<(), String> {
+fn parameter(file: &Path, katalog: &[PathBuf], schalter: Option<&Path>, projekt: Option<&Path>, all: bool, lang: &str) -> Result<(), String> {
     let lib = Library::scan(katalog)?;
-    let (pa, app, _mem, values) = load_device(file, &lib, schalter)?;
+    let (pa, app, _mem, values) = load_device(file, &lib, schalter, projekt)?;
     let view = build_view(&app, &values, lang)?;
     println!("{pa}  {}  \"{}\"", app.id, app.name);
 

@@ -402,25 +402,8 @@ impl Session {
         if !from_file.is_empty() {
             return Ok(from_file);
         }
-        let Some(open) = &self.project else { return Ok(Vec::new()) };
-        let Some(placed) = open.project.devices().into_iter().find(|p| p.address().as_deref() == address && address.is_some()) else {
-            return Ok(Vec::new());
-        };
-        if placed.device.application.as_deref() != Some(app.id.as_str()) {
-            return Ok(Vec::new());
-        }
-        let mut out = Vec::new();
-        for (ref_id, text) in &placed.device.parameters {
-            let Some(idx) = app.refs.iter().position(|r| r.id == *ref_id) else { continue };
-            let p = &app.params[app.refs[idx].param as usize];
-            if twistedgreen_kern::codec::memory_bits(app, p)?.is_some() {
-                continue;
-            }
-            if let Ok(v) = twistedgreen_kern::eval::parse_value(&app.types[p.type_idx as usize].kind, text) {
-                out.push((idx as u32, v));
-            }
-        }
-        Ok(out)
+        let (Some(open), Some(address)) = (&self.project, address) else { return Ok(Vec::new()) };
+        Ok(open.project.project_only_values(address, app)?.unwrap_or_default())
     }
 
     /// Parameterseiten und Objekte eines eingelesenen Geraets.
