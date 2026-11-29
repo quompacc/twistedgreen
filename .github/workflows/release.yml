@@ -1,0 +1,104 @@
+name: Release
+
+# Baut Installationspakete fuer Linux, Windows und macOS und legt sie als Entwurf eines Releases ab
+# (Tag v<Version aus app/src-tauri/tauri.conf.json>). Veroeffentlicht wird der Entwurf von Hand.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  app:
+    name: App (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Linux x64, os: ubuntu-22.04, args: '' }
+          - { name: Linux ARM64, os: ubuntu-22.04-arm, args: '' }
+          - { name: Windows x64, os: windows-latest, args: '' }
+          - { name: macOS Apple Silicon, os: macos-latest, args: '--target aarch64-apple-darwin', target: aarch64-apple-darwin }
+          - { name: macOS Intel, os: macos-latest, args: '--target x86_64-apple-darwin', target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Linux-Abhaengigkeiten
+        if: startsWith(matrix.os, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - run: npm ci
+        working-directory: app
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: app
+          tagName: v__VERSION__
+          releaseName: TwistedGreen v__VERSION__
+          releaseBody: |
+            **Nutzung auf eigenes Risiko.** Bisher nur mit Geraeten von MDT getestet (siehe README).
+
+            Die Pakete sind nicht signiert:
+            - Windows: SmartScreen warnt, "Weitere Informationen" -> "Trotzdem ausfuehren".
+            - macOS: Nach dem Kopieren nach /Programme einmal `xattr -cr /Applications/TwistedGreen.app` ausfuehren.
+            - Linux: `.deb` (Debian/Ubuntu), `.rpm` (Fedora/openSUSE) oder `.AppImage` (ueberall, ausfuehrbar machen).
+
+            Das Kommandozeilenprogramm `twistedgreen` liegt je Plattform als Archiv bei.
+          releaseDraft: true
+          prerelease: true
+          args: ${{ matrix.args }}
+
+  cli:
+    name: Kommandozeile (${{ matrix.target }})
+    needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: cli-${{ matrix.target }}
+      - run: cargo build --release -p twistedgreen-cli --target ${{ matrix.target }}
+      - name: Packen und an den Release haengen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(sed -n 's/^ *"version": *"\(.*\)",/\1/p' app/src-tauri/tauri.conf.json | head -1)
+          name=twistedgreen-cli-$version-${{ matrix.target }}
+          mkdir "$name"
+          cp LICENSE README.md "$name/"
+          if [[ "${{ matrix.target }}" == *windows* ]]; then
+            cp target/${{ matrix.target }}/release/twistedgreen.exe "$name/"
+            7z a "$name.zip" "$name" > /dev/null
+            file="$name.zip"
+          else
+            cp target/${{ matrix.target }}/release/twistedgreen "$name/"
+            tar czf "$name.tar.gz" "$name"
+            file="$name.tar.gz"
+          fi
+          gh release upload "v$version" "$file" --clobber

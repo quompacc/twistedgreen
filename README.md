@@ -47,6 +47,25 @@ Noch nicht möglich:
 - KNX Secure, passwortgeschützte ETS-Projekte
 - Gruppentelegramme senden
 
+## Installieren
+
+Fertige Pakete stehen unter [Releases](https://github.com/quompacc/twistedgreen/releases):
+
+| System | Paket |
+|---|---|
+| Debian, Ubuntu, Mint | `.deb` |
+| Fedora, openSUSE | `.rpm` |
+| andere Linux-Systeme | `.AppImage` (ausführbar machen und starten) |
+| Windows 10/11 | `.msi` oder `-setup.exe` |
+| macOS (Apple Silicon oder Intel) | `.dmg` |
+
+Linux gibt es für x64 und ARM64. Das Kommandozeilenprogramm `twistedgreen` liegt je Plattform als
+Archiv bei.
+
+Die Pakete sind nicht signiert. Windows (SmartScreen) und macOS (Gatekeeper) warnen deshalb beim
+ersten Start. Unter macOS hilft nach dem Kopieren nach „Programme“ einmal
+`xattr -cr /Applications/TwistedGreen.app`.
+
 ## Bauen
 
 Voraussetzungen: Rust (Edition 2024), Node.js, die Tauri-Abhängigkeiten für Linux (WebKitGTK).
