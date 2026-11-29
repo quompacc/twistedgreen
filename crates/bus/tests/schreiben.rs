@@ -46,6 +46,11 @@ fn laden_in_der_richtigen_reihenfolge() {
 
     // Schreiben, bevor der Bereich angemeldet ist: Das Geraet nimmt es nicht an.
     w.memory_write(0x4000, &[1, 2, 3], |_| {}).unwrap();
+    // Speicher schreiben ist unbestaetigt: Das Geraet verarbeitet es nebenher (unter Windows spuerbar spaeter).
+    let until = std::time::Instant::now() + Duration::from_secs(2);
+    while sim.stats.refused.load(Ordering::Relaxed) == 0 && std::time::Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(5));
+    }
     assert_eq!(sim.stats.refused.load(Ordering::Relaxed), 1);
     assert_eq!(sim.memory(0x110A).unwrap()[&0x4000][..3], [0xEE; 3]);
 
