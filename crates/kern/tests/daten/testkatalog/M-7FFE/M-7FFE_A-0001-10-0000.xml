@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Testgeraet fuer die Tests: selbst geschrieben, erfundener Hersteller M-7FFE.
+     Zwei Kanaele; Kanal B laesst sich abschalten und nimmt dabei Objekt 2 und eine Zeit mit. -->
+<KNX xmlns="http://knx.org/xml/project/11" CreatedBy="TwistedGreen-Testdaten" ToolVersion="1">
+  <ManufacturerData>
+    <Manufacturer RefId="M-7FFE">
+      <ApplicationPrograms>
+        <ApplicationProgram Id="M-7FFE_A-0001-10-0000" ApplicationNumber="1" ApplicationVersion="16" ProgramType="ApplicationProgram" MaskVersion="MV-0705" Name="Testgeraet 2fach" LoadProcedureStyle="ProductProcedure" PeiType="0" DefaultLanguage="de-DE" DynamicTableManagement="false" Linkable="false">
+          <Static>
+            <Code>
+              <AbsoluteSegment Id="M-7FFE_A-0001-10-0000_AS-4000" Address="16384" Size="32">
+                <Data>AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</Data>
+              </AbsoluteSegment>
+              <AbsoluteSegment Id="M-7FFE_A-0001-10-0000_AS-4100" Address="16640" Size="32">
+                <Data>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=</Data>
+              </AbsoluteSegment>
+              <AbsoluteSegment Id="M-7FFE_A-0001-10-0000_AS-4400" Address="17408" Size="32">
+                <Data>AwBgAHAAAABxAAAAcgAAAAAeCgAAAAAAAAAAAAAAAAA=</Data>
+              </AbsoluteSegment>
+            </Code>
+            <ParameterTypes>
+              <ParameterType Id="M-7FFE_A-0001-10-0000_PT-Kanal" Name="Kanal">
+                <TypeRestriction Base="Value" SizeInBit="8">
+                  <Enumeration Id="M-7FFE_A-0001-10-0000_PT-Kanal_EN-0" Text="nicht aktiv" Value="0" DisplayOrder="0" />
+                  <Enumeration Id="M-7FFE_A-0001-10-0000_PT-Kanal_EN-1" Text="aktiv" Value="1" DisplayOrder="1" />
+                </TypeRestriction>
+              </ParameterType>
+              <ParameterType Id="M-7FFE_A-0001-10-0000_PT-Zeit" Name="Zeit">
+                <TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" />
+              </ParameterType>
+            </ParameterTypes>
+            <Parameters>
+              <Parameter Id="M-7FFE_A-0001-10-0000_P-1" Name="KanalB" ParameterType="M-7FFE_A-0001-10-0000_PT-Kanal" Text="Kanal B" Value="0" Access="ReadWrite">
+                <Memory CodeSegment="M-7FFE_A-0001-10-0000_AS-4400" Offset="16" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="M-7FFE_A-0001-10-0000_P-2" Name="Verzoegerung" ParameterType="M-7FFE_A-0001-10-0000_PT-Zeit" Text="Verzögerung Kanal A" Value="30" Access="ReadWrite">
+                <Memory CodeSegment="M-7FFE_A-0001-10-0000_AS-4400" Offset="17" BitOffset="0" />
+              </Parameter>
+              <Parameter Id="M-7FFE_A-0001-10-0000_P-3" Name="ZeitB" ParameterType="M-7FFE_A-0001-10-0000_PT-Zeit" Text="Verzögerung Kanal B" Value="10" Access="ReadWrite">
+                <Memory CodeSegment="M-7FFE_A-0001-10-0000_AS-4400" Offset="18" BitOffset="0" />
+              </Parameter>
+            </Parameters>
+            <ParameterRefs>
+              <ParameterRef Id="M-7FFE_A-0001-10-0000_P-1_R-1" RefId="M-7FFE_A-0001-10-0000_P-1" />
+              <ParameterRef Id="M-7FFE_A-0001-10-0000_P-2_R-1" RefId="M-7FFE_A-0001-10-0000_P-2" />
+              <ParameterRef Id="M-7FFE_A-0001-10-0000_P-3_R-1" RefId="M-7FFE_A-0001-10-0000_P-3" />
+            </ParameterRefs>
+            <ComObjectTable CodeSegment="M-7FFE_A-0001-10-0000_AS-4400" Offset="0">
+              <ComObject Id="M-7FFE_A-0001-10-0000_O-0" Name="KanalA" Text="Kanal A" Number="0" FunctionText="Schalten" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+              <ComObject Id="M-7FFE_A-0001-10-0000_O-1" Name="StatusA" Text="Kanal A" Number="1" FunctionText="Status" ObjectSize="1 Bit" ReadFlag="Enabled" WriteFlag="Disabled" CommunicationFlag="Enabled" TransmitFlag="Enabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-11" />
+              <ComObject Id="M-7FFE_A-0001-10-0000_O-2" Name="KanalB" Text="Kanal B" Number="2" FunctionText="Schalten" ObjectSize="1 Bit" ReadFlag="Disabled" WriteFlag="Enabled" CommunicationFlag="Enabled" TransmitFlag="Disabled" UpdateFlag="Disabled" ReadOnInitFlag="Disabled" DatapointType="DPST-1-1" />
+            </ComObjectTable>
+            <ComObjectRefs>
+              <ComObjectRef Id="M-7FFE_A-0001-10-0000_O-0_R-1" RefId="M-7FFE_A-0001-10-0000_O-0" />
+              <ComObjectRef Id="M-7FFE_A-0001-10-0000_O-1_R-1" RefId="M-7FFE_A-0001-10-0000_O-1" />
+              <ComObjectRef Id="M-7FFE_A-0001-10-0000_O-2_R-1" RefId="M-7FFE_A-0001-10-0000_O-2" />
+            </ComObjectRefs>
+            <AddressTable CodeSegment="M-7FFE_A-0001-10-0000_AS-4000" Offset="0" MaxEntries="15" />
+            <AssociationTable CodeSegment="M-7FFE_A-0001-10-0000_AS-4100" Offset="0" MaxEntries="15" />
+            <LoadProcedures>
+              <LoadProcedure>
+                <LdCtrlConnect />
+                <LdCtrlCompareProp ObjIdx="0" PropId="78" InlineData="000000000001" />
+                <LdCtrlUnload LsmIdx="1" />
+                <LdCtrlUnload LsmIdx="2" />
+                <LdCtrlUnload LsmIdx="3" />
+                <LdCtrlLoad LsmIdx="1" />
+                <LdCtrlAbsSegment LsmIdx="1" SegType="0" Address="16384" Size="32" Access="255" MemType="3" SegFlags="128" />
+                <LdCtrlTaskSegment LsmIdx="1" Address="16384" />
+                <LdCtrlLoadCompleted LsmIdx="1" />
+                <LdCtrlLoad LsmIdx="2" />
+                <LdCtrlAbsSegment LsmIdx="2" SegType="0" Address="16640" Size="32" Access="255" MemType="3" SegFlags="128" />
+                <LdCtrlTaskSegment LsmIdx="2" Address="16640" />
+                <LdCtrlLoadCompleted LsmIdx="2" />
+                <LdCtrlLoad LsmIdx="3" />
+                <LdCtrlAbsSegment LsmIdx="3" SegType="0" Address="17408" Size="32" Access="255" MemType="3" SegFlags="128" />
+                <LdCtrlTaskSegment LsmIdx="3" Address="17408" />
+                <LdCtrlLoadCompleted LsmIdx="3" />
+                <LdCtrlRestart />
+                <LdCtrlDisconnect />
+              </LoadProcedure>
+            </LoadProcedures>
+          </Static>
+          <Dynamic>
+            <Channel Id="M-7FFE_A-0001-10-0000_CH-1" Name="Kanaele" Text="Kanäle" Number="1">
+              <ParameterBlock Id="M-7FFE_A-0001-10-0000_PB-1" Name="Allgemein" Text="Allgemein">
+                <ParameterRefRef RefId="M-7FFE_A-0001-10-0000_P-1_R-1" />
+                <ParameterRefRef RefId="M-7FFE_A-0001-10-0000_P-2_R-1" />
+                <choose ParamRefId="M-7FFE_A-0001-10-0000_P-1_R-1">
+                  <when test="1">
+                    <ParameterRefRef RefId="M-7FFE_A-0001-10-0000_P-3_R-1" />
+                    <ComObjectRefRef RefId="M-7FFE_A-0001-10-0000_O-2_R-1" />
+                  </when>
+                </choose>
+              </ParameterBlock>
+              <ComObjectRefRef RefId="M-7FFE_A-0001-10-0000_O-0_R-1" />
+              <ComObjectRefRef RefId="M-7FFE_A-0001-10-0000_O-1_R-1" />
+            </Channel>
+          </Dynamic>
+        </ApplicationProgram>
+      </ApplicationPrograms>
+    </Manufacturer>
+  </ManufacturerData>
+</KNX>

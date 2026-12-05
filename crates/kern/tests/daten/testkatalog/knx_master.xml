@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stammdaten fuer die Tests: selbst geschrieben, nur das, was der Kern fuer eine Maske braucht.
+     Formate und Lagen folgen der Norm (Maske 0705, System 7); kein Inhalt aus echten Stammdaten. -->
+<KNX xmlns="http://knx.org/xml/project/11" CreatedBy="TwistedGreen-Testdaten" ToolVersion="1">
+  <MasterData Version="1">
+    <MaskVersions>
+      <MaskVersion Id="MV-0705" MaskVersion="1797" Name="7.5" ManagementModel="BimM112" MediumTypeRefId="MT-0">
+        <HawkConfigurationData>
+          <Features>
+            <Feature Name="AuthorizeLevels" Value="16" />
+          </Features>
+          <Resources>
+            <Resource Name="GroupAddressTable" Access="remote">
+              <Location AddressSpace="StandardMemory" StartAddress="16384" />
+              <ResourceType Length="1" Flavour="AddressTable_Bcu1" />
+              <AccessRights Read="Runtime" Write="Configuration" />
+            </Resource>
+            <Resource Name="GroupAssociationTable" Access="remote">
+              <Location AddressSpace="None" />
+              <ResourceType Length="1" Flavour="AssociationTable_M112" />
+              <AccessRights Read="Runtime" Write="Configuration" />
+            </Resource>
+            <Resource Name="GroupObjectTable" Access="remote">
+              <Location AddressSpace="None" />
+              <ResourceType Length="1" Flavour="GroupObjectTable_M112" />
+              <AccessRights Read="Runtime" Write="Configuration" />
+            </Resource>
+            <Resource Name="ApplicationLoadControl" Access="remote">
+              <Location AddressSpace="StandardMemory" StartAddress="260" />
+              <ResourceType Length="12" Flavour="LoadControl_M112" />
+              <AccessRights Read="None" Write="Configuration" />
+            </Resource>
+            <Resource Name="ApplicationId" Access="remote">
+              <Location AddressSpace="SystemProperty" InterfaceObjectRef="3" PropertyID="13" StartAddress="0" />
+              <ResourceType Length="5" />
+              <AccessRights Read="Runtime" Write="Configuration" />
+            </Resource>
+            <Resource Name="DeviceManufacturerId" Access="remote">
+              <Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="12" StartAddress="0" />
+              <ResourceType Length="2" />
+              <AccessRights Read="Runtime" Write="Manufacturer" />
+            </Resource>
+            <Resource Name="DeviceSerialNumber" Access="remote">
+              <Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="11" StartAddress="0" />
+              <ResourceType Length="6" />
+              <AccessRights Read="Runtime" Write="Manufacturer" />
+            </Resource>
+            <Resource Name="HardwareType" Access="remote">
+              <Location AddressSpace="SystemProperty" InterfaceObjectRef="0" PropertyID="78" StartAddress="0" />
+              <ResourceType Length="6" Flavour="HardwareConfig_Identical" />
+              <AccessRights Read="Runtime" Write="Manufacturer" />
+            </Resource>
+          </Resources>
+        </HawkConfigurationData>
+      </MaskVersion>
+    </MaskVersions>
+    <Manufacturers>
+      <Manufacturer Id="M-7FFE" KnxManufacturerId="32766" Name="Testhersteller" />
+    </Manufacturers>
+    <MediumTypes>
+      <MediumType Id="MT-0" Number="0" Name="TP" Text="Twisted Pair" DomainAddressLength="0" />
+    </MediumTypes>
+  </MasterData>
+</KNX>
