@@ -43,7 +43,9 @@ twistedgreen-app --katalog <Kataloge…> --abbilder <Ordner> --projekt <Datei> -
 |---|---|
 | `src/main.rs` | Start: Kommandozeile, gemerkte Quellen, Fenster |
 | `src/worker.rs` | Faden der Sitzung: führt Aufträge der Reihe nach aus, damit Einlesen und Programmieren die Oberfläche nicht anhalten; speichert die Quellen |
-| `src/app.rs` | Fenster: Menü, Werkzeugleiste, Auswahl, Reiter, Statusleiste und alle Abläufe |
+| `src/app/mod.rs` | Fenster: Zustand, Start, Befehle, Hauptschleife |
+| `src/app/actions.rs` | Abläufe: Auswahl, Ändern, Einlesen, Programmieren, Projekt öffnen und speichern |
+| `src/app/draw.rs` | Zeichnen: Menü, Werkzeugleiste, Statusleiste, Hauptbereich, Dialoge |
 | `src/tree.rs` | Seitenleiste: Topologie, Gebäude, Gruppenadressen, Katalog; Suche; Umbenennen |
 | `src/params.rs` | Seiten und Parameter mit Eingabefeldern |
 | `src/objects.rs` | Kommunikationsobjekte und Verknüpfungen, Gruppenadressen eines Geräts, eine Gruppenadresse, Abgleich |

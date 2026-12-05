@@ -6,6 +6,23 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+### Behoben
+
+- Absturz bei der Gruppenadresse 0/0/0 (aus einer Namensliste oder einem Geräteabbild): Jetzt eine
+  Meldung; die Zeile bzw. das Abbild wird nicht übernommen.
+- Absturz bei einem Geräteabbild, dessen Speicherbereich vor einer Tabelle endet (abgeschnitten oder
+  von Hand erstellt): Jetzt eine Meldung.
+- Parameter: Standardwert und Marken („nur im Projekt“, „gesperrt“) liefen über den rechten Rand.
+
+### Geändert
+
+- Tests, die private Daten brauchen, sind als `ignored` markiert statt stillschweigend bestanden;
+  mit `cargo test --release -- --include-ignored` laufen sie.
+- Neuer selbst geschriebener Testkatalog: Speicherabbild, Tabellen, Programmierplan und ein
+  Programmierlauf gegen die nachgebildete Schnittstelle werden jetzt auch in der CI geprüft.
+- README-Bilder mit echten Daten.
+- Intern: `crates/api/src/project.rs` und `app/src/app.rs` nach Themen in Module aufgeteilt.
+
 ## [0.3.4] – 2026-12-05
 
 ### Behoben
