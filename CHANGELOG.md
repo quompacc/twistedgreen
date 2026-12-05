@@ -6,6 +6,14 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+## [0.3.2] – 2026-12-05
+
+### Behoben
+
+- Release-Workflow: Das AppImage für Linux x64 ließ sich nicht bauen (ungültiger Symbolordner).
+  Die Kommandozeilen-Archive entstehen jetzt auch, wenn ein einzelnes Paket scheitert. Inhaltlich
+  gleich 0.3.0.
+
 ## [0.3.1] – 2026-12-05
 
 ### Behoben
@@ -91,7 +99,8 @@ von MDT getestet (Masken 0701 und 0705, System 7).
   sind an echten Geräten belegt; andere werden bewusst abgelehnt.
 - Die Oberfläche gibt es nur auf Deutsch.
 
-[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.3.1...HEAD
+[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/quompacc/twistedgreen/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/quompacc/twistedgreen/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/quompacc/twistedgreen/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/quompacc/twistedgreen/compare/v0.1.1...v0.2.0

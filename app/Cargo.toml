@@ -29,7 +29,9 @@ category = "Utility"
 homepage = "https://github.com/quompacc/twistedgreen"
 description = "Herstellerneutrales Konfigurationswerkzeug für KNX-Anlagen"
 long-description = "Liest Herstellerkataloge, zeigt und ändert Parameter und Verknüpfungen, liest Geräte über KNXnet/IP ein und programmiert sie. Bisher nur mit MDT-Geräten getestet; Nutzung auf eigenes Risiko."
-icons = ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+# Nur Standardgroessen: Aus "@2x"-Dateien macht cargo-packager Ordner wie "256x256@2", an denen
+# linuxdeploy (AppImage) scheitert.
+icons = ["icons/32x32.png", "icons/128x128.png", "icons/icon.png", "icons/icon.icns", "icons/icon.ico"]
 binaries = [{ path = "twistedgreen-app", main = true }]
 
 # `.rpm` (Release-Workflow): `cargo generate-rpm -p app`

@@ -78,6 +78,8 @@ jobs:
   cli:
     name: Kommandozeile (${{ matrix.target }})
     needs: app
+    # Auch wenn ein einzelnes App-Paket scheitert: Der Release-Entwurf besteht dann schon.
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
