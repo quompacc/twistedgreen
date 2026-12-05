@@ -8,6 +8,9 @@ use egui::{Context, Id, Key, Margin, Modal, RichText, ScrollArea, Stroke, TextEd
 use twistedgreen_api::program::ProgramPlan;
 use twistedgreen_api::project::GroupItem;
 use twistedgreen_api::{ObjectRow, Sources};
+// Nennt ein Text eine Adresse als ganze Adresse (also nicht 1/0/2 in 1/0/20)? Dieselbe Regel wie
+// fuer die Vorschlaege des Kerns.
+use twistedgreen_kern::names::names_address;
 
 use crate::produkt;
 use crate::theme::pal;
@@ -252,13 +255,6 @@ fn typed(query: &str) -> Option<Typed> {
     }
     let address = (main << 11) | (middle << 8) | sub;
     (address != 0).then(|| Typed { address, text: format!("{main}/{middle}/{sub}"), name: rest.trim().to_string() })
-}
-
-/// Nennt der Text diese Adresse als ganze Adresse (also nicht 1/0/2 in 1/0/20)? Fuer die Suche;
-/// dieselbe Regel steht im Kern (`names_address`) fuer die Vorschlaege.
-fn names_address(text: &str, address: &str) -> bool {
-    let boundary = |c: Option<char>| c.is_none_or(|c| !c.is_ascii_digit() && c != '/');
-    text.match_indices(address).any(|(i, m)| boundary(text[..i].chars().next_back()) && boundary(text[i + m.len()..].chars().next()))
 }
 
 pub fn link(ctx: &Context, d: &mut LinkDialog, groups: &[&GroupItem], err: Option<&str>) -> Option<LinkAction> {
@@ -719,4 +715,27 @@ pub fn about(ctx: &Context) -> bool {
         });
     });
     close || r.backdrop_response.clicked()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::typed;
+
+    #[test]
+    fn eingetippte_adresse_mit_name() {
+        let t = typed("1/2/3 Küche Licht").unwrap();
+        assert_eq!((t.address, t.text.as_str(), t.name.as_str()), ((1 << 11) | (2 << 8) | 3, "1/2/3", "Küche Licht"));
+        // Fuehrende Leerzeichen und fuehrende Nullen; ohne Name.
+        let t = typed("  31/7/255").unwrap();
+        assert_eq!((t.address, t.text.as_str(), t.name.as_str()), (0xFFFF, "31/7/255", ""));
+        assert_eq!(typed("01/0/09").unwrap().text, "1/0/9");
+    }
+
+    #[test]
+    fn keine_adresse() {
+        // Ausserhalb der Grenzen, 0/0/0, zu wenige Stufen, kein Zahlwert, Text davor.
+        for text in ["32/0/0", "1/8/0", "1/0/256", "0/0/0", "1/2", "1/2/3/4", "a/b/c", "Licht 1/2/3", "", "123/0/0"] {
+            assert!(typed(text).is_none(), "{text:?}");
+        }
+    }
 }

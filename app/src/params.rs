@@ -676,3 +676,85 @@ fn input(ui: &mut Ui, n: &ParamView) -> Option<String> {
     }
     None
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn param(id: &str, label: &str, control: &'static str, changed: bool) -> ViewNode {
+        ViewNode::Param(ParamView {
+            ref_idx: 0,
+            id: id.into(),
+            label: label.into(),
+            control,
+            value: String::new(),
+            options: vec![],
+            option_values: vec![],
+            selected: None,
+            raw: String::new(),
+            default_raw: String::new(),
+            min: None,
+            max: None,
+            max_length: None,
+            lock: None,
+            default: String::new(),
+            suffix: None,
+            read_only: false,
+            changed,
+            project_only: false,
+        })
+    }
+
+    fn block(id: &str, title: &str, inline: bool, children: Vec<ViewNode>) -> ViewNode {
+        ViewNode::Block { id: id.into(), title: title.into(), inline, children }
+    }
+
+    #[test]
+    fn seiten_aus_dem_baum() {
+        let nodes = vec![
+            // Lose Parameter vor der ersten Seite landen auf "Allgemein" ganz vorn.
+            param("p0", "Lose", "number", true),
+            ViewNode::Channel {
+                id: "ch".into(),
+                title: "Kanal A".into(),
+                children: vec![
+                    block("b1", "Grundeinstellung", false, vec![param("p1", "Zeit", "number", true), param("h", "Hinweis", "none", false)]),
+                    // Fuehrende Leerzeichen ruecken eine Unterseite ein.
+                    block("b2", "    Erweitert", false, vec![block("g", "Gruppe", true, vec![param("p2", "Wert", "number", false)])]),
+                    // Dieselbe Kennung ein zweites Mal bekommt eine laufende Nummer.
+                    block("b1", "Grundeinstellung", false, vec![param("p3", "Zeit", "number", false)]),
+                ],
+            },
+        ];
+        let pages = build_pages(&nodes);
+        let keys: Vec<(&str, &str, usize, bool)> = pages.iter().map(|p| (p.key.as_str(), p.title.as_str(), p.depth, p.heading)).collect();
+        assert_eq!(
+            keys,
+            vec![
+                ("allgemein", "Allgemein", 0, false),
+                ("ch", "Kanal A", 0, true),
+                ("b1", "Grundeinstellung", 1, false),
+                ("b2", "Erweitert", 2, false),
+                ("b1 #2", "Grundeinstellung", 1, false),
+            ]
+        );
+        // Geaenderte Parameter je Seite; Hinweise ohne Wert zaehlen nicht als Parameter.
+        assert_eq!(pages.iter().map(|p| p.changed_count).collect::<Vec<_>>(), vec![1, 0, 1, 0, 0]);
+        assert_eq!(count_params(&nodes), (4, 2));
+        // Die eingebettete Gruppe bleibt auf ihrer Seite.
+        assert!(matches!(&pages[3].items[0], ViewNode::Block { inline: true, .. }));
+    }
+
+    #[test]
+    fn umschalter_nur_fuer_zwei_kurze_moeglichkeiten() {
+        let with = |options: &[&str]| {
+            let ViewNode::Param(mut p) = param("p", "x", "choice", false) else { unreachable!() };
+            p.options = options.iter().map(|o| o.to_string()).collect();
+            p
+        };
+        assert!(is_switch(&with(&["aus", "ein"])));
+        assert!(!is_switch(&with(&["aus", "ein", "auto"])));
+        assert!(!is_switch(&with(&["", "ein"])));
+        assert!(!is_switch(&with(&["nur bei steigender Flanke", "immer"])));
+    }
+}
