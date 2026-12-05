@@ -117,12 +117,15 @@ wieder zurücknehmen.
 ## Tests
 
 ```bash
-cargo test --release
+cargo test --release                            # alles, was ohne private Daten läuft
+cargo test --release -- --include-ignored       # dazu die Tests mit echten Geräten und Katalogen
 ```
 
-Ein Teil der Tests vergleicht mit echten Geräteabbildern und Herstellerkatalogen. Diese Daten sind
-privat bzw. urheberrechtlich geschützt und nicht im Repo; die betroffenen Tests werden dann
-übersprungen (mit Hinweis auf der Fehlerausgabe).
+Ein Teil der Tests vergleicht mit echten Geräteabbildern (`backups/`), Herstellerkatalogen
+(`produktkatalog/`) und einem ETS-Projekt (`Smarthome_V2.knxproj`). Diese Daten sind privat bzw.
+urheberrechtlich geschützt und nicht im Repo. Die betroffenen Tests sind deshalb als `ignored`
+markiert und laufen nur mit `--include-ignored`; fehlen die Daten dann, scheitern sie mit einem
+Hinweis, statt stillschweigend als bestanden zu gelten.
 
 ## Mitmachen
 

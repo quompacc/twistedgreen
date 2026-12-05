@@ -35,13 +35,11 @@ fn assert_clean(files: Vec<PathBuf>) {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (produktkatalog/)"]
 fn eigene_kataloge_ohne_befund() {
     // Herstellerkataloge duerfen nicht weiterverteilt werden und liegen deshalb nicht im
-    // oeffentlichen Repo. Fehlen sie, prueft der Test nichts.
-    if !root().join("produktkatalog").exists() {
-        eprintln!("produktkatalog/ fehlt - uebersprungen");
-        return;
-    }
+    // oeffentlichen Repo.
+    assert!(root().join("produktkatalog").exists(), "produktkatalog/ fehlt (privat, siehe README › Tests)");
     let mut files = Vec::new();
     collect(&root().join("produktkatalog"), false, &mut files);
     files.push(root().join("Smarthome_V2.knxproj"));
@@ -49,14 +47,12 @@ fn eigene_kataloge_ohne_befund() {
     assert_clean(files);
 }
 
-/// Die Kataloge anderer Hersteller liegen nicht im Repo. Fehlen sie, prueft der Test nichts.
+/// Die Kataloge anderer Hersteller liegen nicht im Repo.
 #[test]
+#[ignore = "braucht private Testdaten (produktkatalog/hersteller/)"]
 fn fremdkataloge_ohne_befund() {
     let mut files = Vec::new();
     collect(&root().join("produktkatalog/hersteller"), true, &mut files);
-    if files.is_empty() {
-        eprintln!("produktkatalog/hersteller ist leer - uebersprungen");
-        return;
-    }
+    assert!(!files.is_empty(), "produktkatalog/hersteller/ ist leer (privat, siehe README › Tests)");
     assert_clean(files);
 }

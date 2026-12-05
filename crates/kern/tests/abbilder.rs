@@ -50,13 +50,12 @@ struct Data {
     dumps: Vec<Dump>,
 }
 
-/// `None`, wenn die privaten Testdaten fehlen (Geraeteabbilder in `backups/`, Kataloge in
-/// `produktkatalog/`, Schalterdatei): Dann werden die Tests uebersprungen.
-fn load() -> Option<Data> {
+/// Laedt die privaten Testdaten (Geraeteabbilder in `backups/`, Kataloge in `produktkatalog/`,
+/// Schalterdatei). Sie liegen nicht im Repo; die Tests, die sie brauchen, sind deshalb `#[ignore]`.
+fn load() -> Data {
     let schalter_datei = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/daten/ets_schalter.json");
     if !root().join("backups").exists() || !root().join("produktkatalog").exists() || !schalter_datei.exists() {
-        eprintln!("backups/, produktkatalog/ oder tests/daten/ets_schalter.json fehlt - uebersprungen");
-        return None;
+        panic!("private Testdaten fehlen (backups/, produktkatalog/ oder tests/daten/ets_schalter.json); sie liegen nicht im Repo, siehe README › Tests");
     }
     // Nur die Kataloge aus dem Repo, nicht die nachgeladenen anderer Hersteller.
     let mut catalogs: Vec<PathBuf> = std::fs::read_dir(root().join("produktkatalog"))
@@ -103,12 +102,13 @@ fn load() -> Option<Data> {
         dumps.push(Dump { name, json, app_id, mem, project_only });
     }
     assert!(dumps.len() >= 30, "nur {} Abbilder gefunden", dumps.len());
-    Some(Data { master, apps, dumps })
+    Data { master, apps, dumps }
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn abbilder_restlos_erklaert_und_objekte_nachgerechnet() {
-    let Some(Data { master, apps, dumps }) = load() else { return };
+    let Data { master, apps, dumps } = load();
     let mut checked = 0;
     let mut sizes: Vec<(usize, usize)> = Vec::new();
     for d in &dumps {
@@ -203,8 +203,9 @@ fn differing_bits(built: &Built, mem: &DeviceMemory) -> (usize, usize) {
 
 /// Umkehrung: Aus dem Stand eines Geraets muss wieder sein Speicher entstehen.
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn abbild_erzeugen_ergibt_den_speicher_des_geraets() {
-    let Some(Data { master, apps, dumps }) = load() else { return };
+    let Data { master, apps, dumps } = load();
     let (mut in_params, mut behind_tables, mut before, mut exact) = (0, 0, 0, 0);
     for d in &dumps {
         let (app, mem) = (&apps[&d.app_id], &d.mem);
@@ -279,8 +280,9 @@ fn abbild_erzeugen_ergibt_den_speicher_des_geraets() {
 /// Die haerteste Probe: 1.1.9 wurde zwischen zwei Abbildern wirklich programmiert. Aus dem Speicher
 /// davor und dem Stand danach muss genau der Speicher danach entstehen.
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn programmierung_von_1_1_9_nachvollzogen() {
-    let Some(Data { master, apps, dumps }) = load() else { return };
+    let Data { master, apps, dumps } = load();
     let mut pair: Vec<&Dump> = dumps.iter().filter(|d| d.name.starts_with("1.1.9_")).collect();
     pair.sort_by(|a, b| a.name.cmp(&b.name));
     assert_eq!(pair.len(), 2, "erwartet: ein Abbild vor und eines nach der Programmierung");
@@ -311,13 +313,11 @@ fn programmierung_von_1_1_9_nachvollzogen() {
 /// Folge von Ladeschritten erzeugen, und seine Speicherschritte muessen aus dem Stand davor den
 /// Stand danach machen.
 #[test]
+#[ignore = "braucht private Testdaten (Protokoll in plaene/, backups/, produktkatalog/)"]
 fn plan_entspricht_der_echten_programmierung_von_1_1_9() {
     use twistedgreen_kern::download::{Mode, Op, apply, plan};
     let log = root().join("plaene/1.1.9_download_20261127_051044.log");
-    let Ok(log) = std::fs::read_to_string(&log) else {
-        eprintln!("Protokoll der Programmierung fehlt - uebersprungen");
-        return;
-    };
+    let log = std::fs::read_to_string(&log).unwrap_or_else(|e| panic!("Protokoll der Programmierung {}: {e} ({})", log.display(), "privat, siehe README › Tests"));
     // Was das Geraet bekam: Datensaetze der Ladesteuerung je Objekt, und der Vergleich der Hardware.
     let mut real_lsm: Vec<(u8, Vec<u8>)> = Vec::new();
     let mut real_compare = None;
@@ -333,7 +333,7 @@ fn plan_entspricht_der_echten_programmierung_von_1_1_9() {
     }
     assert_eq!(real_lsm.len(), 17, "Protokoll anders als erwartet");
 
-    let Some(Data { master, apps, dumps }) = load() else { return };
+    let Data { master, apps, dumps } = load();
     let mut pair: Vec<&Dump> = dumps.iter().filter(|d| d.name.starts_with("1.1.9_")).collect();
     pair.sort_by(|a, b| a.name.cmp(&b.name));
     let (before, after) = (pair[0], pair[1]);

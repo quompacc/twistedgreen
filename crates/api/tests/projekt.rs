@@ -32,27 +32,27 @@ fn dumps() -> PathBuf {
     .clone()
 }
 
-fn session() -> Option<Session> {
+fn session() -> Session {
     let r = root();
     if !r.join("backups").exists() {
-        eprintln!("backups/ fehlt - uebersprungen");
-        return None;
+        panic!("private Testdaten fehlen (backups/); sie liegen nicht im Repo, siehe README › Tests");
     }
     let mut catalogs: Vec<PathBuf> =
         std::fs::read_dir(r.join("produktkatalog")).unwrap().flatten().map(|e| e.path()).filter(|p| p.is_file()).collect();
     catalogs.push(r.join("Smarthome_V2.knxproj"));
-    Some(Session::new(Sources {
+    Session::new(Sources {
         catalogs,
         dumps: Some(dumps()),
         switches: Some(r.join("crates/kern/tests/daten/ets_schalter.json")),
         project: None,
         gateway: None,
-    }))
+    })
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn projekt_aus_abbildern_zeigt_dasselbe_wie_die_geraete() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_new("Probe");
     let applied = s.project_apply_images().unwrap();
     assert!(applied >= 30, "nur {applied} Geraete uebernommen");
@@ -119,8 +119,9 @@ fn projekt_aus_abbildern_zeigt_dasselbe_wie_die_geraete() {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn ets_projekt_mit_geraetestaenden_speichern_und_wieder_oeffnen() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_import_ets(&root().join("Smarthome_V2.knxproj")).unwrap();
     let before = s.project_overview().unwrap();
     assert_eq!(before.device_count, 38);
@@ -141,7 +142,7 @@ fn ets_projekt_mit_geraetestaenden_speichern_und_wieder_oeffnen() {
     s.project_save(Some(&file)).unwrap();
     assert!(!s.project_overview().unwrap().dirty);
     let reopened = {
-        let mut other = session().unwrap();
+        let mut other = session();
         other.project_open(&file).unwrap();
         other.project_overview().unwrap()
     };
@@ -155,8 +156,9 @@ fn ets_projekt_mit_geraetestaenden_speichern_und_wieder_oeffnen() {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn umbenennen_und_namenslisten() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     let overview = s.project_overview().unwrap();
@@ -222,8 +224,9 @@ fn params(nodes: &[twistedgreen_kern::view::ViewNode]) -> Vec<&twistedgreen_kern
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn parameter_aendern_speichern_und_wieder_oeffnen() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     let overview = s.project_overview().unwrap();
@@ -274,7 +277,7 @@ fn parameter_aendern_speichern_und_wieder_oeffnen() {
     let file = std::env::temp_dir().join(format!("knx-aendern-{}-b.projekt.json", std::process::id()));
     s.project_save(Some(&file)).unwrap();
     let reopened = {
-        let mut other = session().unwrap();
+        let mut other = session();
         other.project_open(&file).unwrap();
         other.project_device(&id).unwrap()
     };
@@ -295,8 +298,9 @@ fn parameter_aendern_speichern_und_wieder_oeffnen() {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn projekt_aus_abbildern_stimmt_bytegenau_mit_den_geraeten_ueberein() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_new("Probe");
     let applied = s.project_apply_images().unwrap();
     let overview = s.project_overview().unwrap();
@@ -332,8 +336,9 @@ fn device_id(s: &mut Session, address: &str) -> String {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn verknuepfungen_aendern() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     let id = device_id(&mut s, "1.1.7");
@@ -410,8 +415,9 @@ fn verknuepfungen_aendern() {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn ruhende_verknuepfungen() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     let id = device_id(&mut s, "1.1.9");
@@ -442,8 +448,9 @@ fn ruhende_verknuepfungen() {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn vorschlaege_und_mehrere_verknuepfungen_auf_einmal() {
-    let Some(mut s) = session() else { return };
+    let mut s = session();
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     let id = device_id(&mut s, "1.1.7");
@@ -513,8 +520,9 @@ fn vorschlaege_und_mehrere_verknuepfungen_auf_einmal() {
 /// nach der echten Programmierung, als Sollstand uebernommen, ergibt genau die Bytes, die damals
 /// geschrieben werden mussten.
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn sollstand_aus_abbildern() {
-    let Some(_) = session() else { return };
+    session();
     let root = root();
     let base = std::env::temp_dir().join(format!("knx-soll-basis-{}", std::process::id()));
     let target = std::env::temp_dir().join(format!("knx-soll-ziel-{}", std::process::id()));

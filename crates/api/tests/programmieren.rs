@@ -20,11 +20,10 @@ fn baseline() -> Vec<String> {
 }
 
 /// Sitzung mit einer Kopie ausgewaehlter Abbilder in einem eigenen Ordner.
-fn session(name: &str, wanted: impl Fn(&str) -> bool) -> Option<(Session, PathBuf)> {
+fn session(name: &str, wanted: impl Fn(&str) -> bool) -> (Session, PathBuf) {
     let r = root();
     if !r.join("backups").exists() {
-        eprintln!("backups/ fehlt - uebersprungen");
-        return None;
+        panic!("private Testdaten fehlen (backups/); sie liegen nicht im Repo, siehe README › Tests");
     }
     let dir = std::env::temp_dir().join(format!("knx-prog-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -47,7 +46,7 @@ fn session(name: &str, wanted: impl Fn(&str) -> bool) -> Option<(Session, PathBu
         gateway: None,
     });
     s.bus_gap = Duration::ZERO;
-    Some((s, dir))
+    (s, dir)
 }
 
 fn use_gateway(s: &mut Session, sim: &Simulator) {
@@ -81,8 +80,9 @@ fn hex(s: &str) -> Vec<u8> {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn aenderungen_programmieren_und_nachkontrolle() {
-    let Some((mut s, dir)) = session("aenderung", |f| f.starts_with("1.1.9_20261127") || f.starts_with("1.1.10_")) else { return };
+    let (mut s, dir) = session("aenderung", |f| f.starts_with("1.1.9_20261127") || f.starts_with("1.1.10_"));
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     let sim = Simulator::start(0, s.sim_devices().unwrap(), Faults::default()).unwrap();
@@ -162,9 +162,10 @@ fn aenderungen_programmieren_und_nachkontrolle() {
 /// davor, das Projekt den Stand danach. Nach dem Programmieren muss das Geraet bytegenau so
 /// aussehen wie das echte danach.
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn echte_programmierung_von_1_1_9_nachgespielt() {
-    let Some((mut before, before_dir)) = session("davor", |f| f.starts_with("1.1.9_20261126")) else { return };
-    let Some((mut s, dir)) = session("danach", |f| f.starts_with("1.1.9_20261127")) else { return };
+    let (mut before, before_dir) = session("davor", |f| f.starts_with("1.1.9_20261126"));
+    let (mut s, dir) = session("danach", |f| f.starts_with("1.1.9_20261127"));
     let devices = before.sim_devices().unwrap();
     assert_eq!(devices.len(), 1);
     s.project_new("Probe");
@@ -192,9 +193,10 @@ fn echte_programmierung_von_1_1_9_nachgespielt() {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn stoerungen_beim_programmieren() {
     // 1. Das Geraet meldet mitten im Laden einen Fehler: Abbruch mit klarer Ansage.
-    let Some((mut s, dir)) = session("stoerung", |f| f.starts_with("1.1.10_")) else { return };
+    let (mut s, dir) = session("stoerung", |f| f.starts_with("1.1.10_"));
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     // Das Geraet, wie es die urspruenglichen Abbilder beschreiben (mit Hardware-Kennung, die die
@@ -240,8 +242,9 @@ fn stoerungen_beim_programmieren() {
 /// Reste frueherer Einstellungen (hier: hinter dem Ende der Tabellen von 1.1.9) lassen sich auf
 /// den Auslieferungszustand zuruecksetzen. Der Auftrag gilt fuer genau ein Laden.
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn reste_auf_auslieferungszustand_zuruecksetzen() {
-    let Some((mut s, dir)) = session("reste", |f| f.starts_with("1.1.9_20261127")) else { return };
+    let (mut s, dir) = session("reste", |f| f.starts_with("1.1.9_20261127"));
     s.project_new("Probe");
     s.project_apply_images().unwrap();
     let sim = Simulator::start(0, s.sim_devices().unwrap(), Faults::default()).unwrap();

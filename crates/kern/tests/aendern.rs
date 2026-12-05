@@ -24,17 +24,16 @@ fn hex(s: &str) -> Vec<u8> {
     (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap()).collect()
 }
 
-fn library() -> Option<(Library, Master)> {
+fn library() -> (Library, Master) {
     if !root().join("backups").exists() {
-        eprintln!("backups/ fehlt - uebersprungen");
-        return None;
+        panic!("private Testdaten fehlen (backups/); sie liegen nicht im Repo, siehe README › Tests");
     }
     let mut catalogs: Vec<PathBuf> =
         std::fs::read_dir(root().join("produktkatalog")).unwrap().flatten().map(|e| e.path()).filter(|p| p.is_file()).collect();
     catalogs.push(root().join("Smarthome_V2.knxproj"));
     let lib = Library::scan(&catalogs).unwrap();
     let master = lib.load_master().unwrap();
-    Some((lib, master))
+    (lib, master)
 }
 
 /// Projektstand eines Abbilds.
@@ -79,8 +78,9 @@ fn set_by_name(app: &AppProgram, values: &mut Values, name: &str, text: &str) {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn plan_fuer_1_1_9_ergibt_den_programmierten_stand() {
-    let Some((lib, master)) = library() else { return };
+    let (lib, master) = library();
     let app = lib.load_app("M-0083_A-0030-20-FCCB").unwrap();
     let before = state_of(&app, &master, "1.1.9_20261126_194546.json");
     let after = state_of(&app, &master, "1.1.9_20261127_051326.json");

@@ -57,12 +57,10 @@ fn neueres_format_wird_abgelehnt() {
 /// Das ETS-Projekt im Repo muss sich vollstaendig einlesen lassen: nichts Unbekanntes, jede
 /// Verknuepfung auf eine vorhandene Gruppenadresse, jedes Geraet mit Applikation.
 #[test]
+#[ignore = "braucht private Testdaten (Smarthome_V2.knxproj)"]
 fn ets_projekt_wird_vollstaendig_uebernommen() {
     let file = root().join("Smarthome_V2.knxproj");
-    if !file.exists() {
-        eprintln!("Smarthome_V2.knxproj fehlt - uebersprungen");
-        return;
-    }
+    assert!(file.exists(), "Smarthome_V2.knxproj fehlt (privat, siehe README › Tests)");
     let import = import_ets(&file).unwrap();
     let problems: Vec<_> = import.cx.problems.keys().collect();
     assert!(problems.is_empty(), "{problems:?}");
@@ -83,6 +81,7 @@ fn ets_projekt_wird_vollstaendig_uebernommen() {
 
 /// Auch fremde Beispielprojekte muessen sich lesen lassen.
 #[test]
+#[ignore = "braucht private Testdaten (ETS-Projekte in produktkatalog/)"]
 fn fremde_ets_projekte_lassen_sich_lesen() {
     let mut files = vec![root().join("produktkatalog/BES_KNX_GW612110.knxproj")];
     for dir in ["Arcus-EDS", "Esylux"] {
@@ -90,7 +89,9 @@ fn fremde_ets_projekte_lassen_sich_lesen() {
             files.extend(entries.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "knxproj")));
         }
     }
-    for f in files.iter().filter(|f| f.exists()) {
+    files.retain(|f| f.exists());
+    assert!(!files.is_empty(), "keine fremden ETS-Projekte in produktkatalog/ (privat, siehe README › Tests)");
+    for f in &files {
         let import = import_ets(f).unwrap_or_else(|e| panic!("{}: {e}", f.display()));
         let problems: Vec<_> = import.cx.problems.keys().collect();
         assert!(problems.is_empty(), "{}: {problems:?}", f.display());

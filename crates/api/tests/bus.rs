@@ -20,11 +20,10 @@ fn baseline() -> Vec<String> {
 
 /// Sitzung mit einer Kopie einiger Abbilder in einem eigenen Ordner: Das Einlesen legt dort neue
 /// Dateien ab, der echte Abbildordner bleibt unberuehrt.
-fn session(name: &str, devices: &[&str]) -> Option<(Session, PathBuf)> {
+fn session(name: &str, devices: &[&str]) -> (Session, PathBuf) {
     let r = root();
     if !r.join("backups").exists() {
-        eprintln!("backups/ fehlt - uebersprungen");
-        return None;
+        panic!("private Testdaten fehlen (backups/); sie liegen nicht im Repo, siehe README › Tests");
     }
     let dir = std::env::temp_dir().join(format!("twistedgreen-bus-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -46,7 +45,7 @@ fn session(name: &str, devices: &[&str]) -> Option<(Session, PathBuf)> {
         project: None,
         gateway: None,
     });
-    Some((s, dir))
+    (s, dir)
 }
 
 fn device_id(s: &mut Session, address: &str) -> String {
@@ -59,8 +58,9 @@ fn segments(path: &Path) -> serde_json::Value {
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn geraet_einlesen_und_abgleichen() {
-    let Some((mut s, dir)) = session("abgleich", &["1.1.7", "1.1.10"]) else { return };
+    let (mut s, dir) = session("abgleich", &["1.1.7", "1.1.10"]);
     s.project_new("Probe");
     assert_eq!(s.project_apply_images().unwrap(), 2);
     let id = device_id(&mut s, "1.1.7");
@@ -134,8 +134,9 @@ fn find_param(node: &serde_json::Value, label: &str) -> Option<serde_json::Value
 }
 
 #[test]
+#[ignore = "braucht private Testdaten (backups/, produktkatalog/, Smarthome_V2.knxproj)"]
 fn nachgebildete_geraete_entsprechen_den_abbildern() {
-    let Some((mut s, dir)) = session("attrappe", &["1.1.9", "1.1.10", "1.1.12"]) else { return };
+    let (mut s, dir) = session("attrappe", &["1.1.9", "1.1.10", "1.1.12"]);
     let devices = s.sim_devices().unwrap();
     // Zwei Abbilder von 1.1.9: Es zaehlt das juengste.
     assert_eq!(devices.len(), 3);
