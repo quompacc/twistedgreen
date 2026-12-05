@@ -83,6 +83,13 @@ pub(crate) fn flavour<'a>(master: &'a Master, app: &AppProgram, resource: &str) 
         .ok_or_else(|| format!("Maske {}: Ressource {resource} hat kein Format", mask.id))
 }
 
+/// Speicher ab der Lage einer Tabelle. Ein Abbild, dessen Segment vor der Tabelle endet (z. B. ein
+/// abgeschnittenes oder von Hand erstelltes), ist ein Fehler und kein Absturz.
+fn table_slice<'a>(data: &'a [u8], offset: usize, table: &str) -> Result<&'a [u8], String> {
+    data.get(offset..)
+        .ok_or_else(|| format!("{table} liegt bei Versatz {offset}, das Segment im Abbild ist aber nur {} Byte lang.", data.len()))
+}
+
 pub fn check_image(app: &AppProgram, master: &Master, mem: &DeviceMemory) -> Result<ImageReport, String> {
     if !app.module_defs.is_empty() {
         return Err(format!("{}: Applikationen mit Modulen werden noch nicht ausgewertet", app.id));
@@ -141,19 +148,19 @@ pub fn check_image(app: &AppProgram, master: &Master, mem: &DeviceMemory) -> Res
     };
     if let Some((seg, off)) = table(&app.address_table, &mut segs) {
         let s = segs.get_mut(&seg).unwrap();
-        let t = decode_address_table(flavour(master, app, "GroupAddressTable")?, &s.data[off..])?;
+        let t = decode_address_table(flavour(master, app, "GroupAddressTable")?, table_slice(s.data, off, "GroupAddressTable")?)?;
         s.tables.push((off, off + t.len));
         report.address_table = Some(t);
     }
     if let Some((seg, off)) = table(&app.association_table, &mut segs) {
         let s = segs.get_mut(&seg).unwrap();
-        let t = decode_association_table(flavour(master, app, "GroupAssociationTable")?, &s.data[off..])?;
+        let t = decode_association_table(flavour(master, app, "GroupAssociationTable")?, table_slice(s.data, off, "GroupAssociationTable")?)?;
         s.tables.push((off, off + t.len));
         report.association_table = Some(t);
     }
     if let Some((seg, off)) = table(&app.com_object_table, &mut segs) {
         let s = segs.get_mut(&seg).unwrap();
-        let t = decode_object_table(flavour(master, app, "GroupObjectTable")?, &s.data[off..])?;
+        let t = decode_object_table(flavour(master, app, "GroupObjectTable")?, table_slice(s.data, off, "GroupObjectTable")?)?;
         s.tables.push((off, off + t.len));
         report.object_table = Some(t);
     }
@@ -285,4 +292,19 @@ pub fn check_objects(app: &AppProgram, master: &Master, ev: &Evaluation, report:
         }
     }
     Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::table_slice;
+
+    #[test]
+    fn tabelle_hinter_dem_segment_ist_ein_fehler() {
+        let data = [1u8, 2, 3, 4];
+        assert_eq!(table_slice(&data, 1, "GroupAddressTable").unwrap(), &[2, 3, 4]);
+        assert!(table_slice(&data, 4, "GroupAddressTable").unwrap().is_empty());
+        // Frueher ein Absturz (Index ausserhalb), jetzt eine Meldung.
+        let e = table_slice(&data, 9, "GroupAddressTable").unwrap_err();
+        assert!(e.contains("GroupAddressTable") && e.contains("4 Byte"), "{e}");
+    }
 }
