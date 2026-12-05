@@ -113,8 +113,9 @@ pub fn read_group_names(text: &str) -> Vec<GroupName> {
         let Some(name) = name else { continue };
         let after = &row[at + 1..];
         let datapoint_type = after.iter().find_map(|c| parse_datapoint(c));
-        // Im Export der ETS folgen auf die Adresse: Central, Unfiltered, Description, DatapointType.
-        let description = if before.is_some() { after.get(2).cloned().unwrap_or_default() } else { after.get(2).cloned().unwrap_or_default() };
+        // Die Beschreibung steht in beiden Formen an dritter Stelle nach der Adresse: im Export der ETS
+        // nach Central und Unfiltered, in einfachen Listen nach Name und Datenpunkttyp.
+        let description = after.get(2).cloned().unwrap_or_default();
         let description = if parse_datapoint(&description).is_some() { String::new() } else { description };
         out.push(GroupName { level, name: name.clone(), datapoint_type, description });
     }

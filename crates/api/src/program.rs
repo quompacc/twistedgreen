@@ -290,7 +290,6 @@ fn execute(
             }
         }
     }
-    drop(writer);
     connection.close();
     Ok(())
 }
