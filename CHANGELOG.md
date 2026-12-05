@@ -6,6 +6,13 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+## [0.3.1] – 2026-12-05
+
+### Behoben
+
+- Release-Workflow: Die Installationspakete von 0.3.0 wurden nicht gebaut bzw. nicht an den Release
+  gehängt. Inhaltlich gleich 0.3.0.
+
 ## [0.3.0] – 2026-12-05
 
 ### Geändert
@@ -84,7 +91,8 @@ von MDT getestet (Masken 0701 und 0705, System 7).
   sind an echten Geräten belegt; andere werden bewusst abgelehnt.
 - Die Oberfläche gibt es nur auf Deutsch.
 
-[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.3.0...HEAD
+[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/quompacc/twistedgreen/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/quompacc/twistedgreen/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/quompacc/twistedgreen/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/quompacc/twistedgreen/compare/v0.1.0...v0.1.1
