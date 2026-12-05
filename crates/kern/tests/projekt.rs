@@ -17,8 +17,8 @@ fn speichern_und_laden_ergibt_dasselbe_projekt() {
     d.parameters.insert("M-0001_A-0001-01-0000_P-1_R-1".into(), "5".into());
     d.links.insert("M-0001_A-0001-01-0000_O-0_R-1".into(), vec![0x0901, 0x0A02]);
     line.devices.push(d);
-    p.ensure_group_address(0x0901, Some("DPST-1-1"));
-    p.ensure_group_address(0x0A02, None);
+    p.ensure_group_address(0x0901, Some("DPST-1-1")).unwrap();
+    p.ensure_group_address(0x0A02, None).unwrap();
     assert!(p.check().is_empty(), "{:?}", p.check());
     assert_eq!(p.device_at(1, 1, 7).as_deref(), Some("D-1"));
     assert_eq!(p.next_device_id(), "D-2");

@@ -156,7 +156,10 @@ pub fn apply_group_names(project: &mut Project, names: &[GroupName]) -> NameRepo
     for n in names {
         let GroupLevel::Address(address) = n.level else { continue };
         if project.group_address(address).is_none() {
-            project.ensure_group_address(address, n.datapoint_type.as_deref());
+            if let Err(e) = project.ensure_group_address(address, n.datapoint_type.as_deref()) {
+                report.unmatched.push(format!("{} ({e})", n.name));
+                continue;
+            }
             report.created += 1;
         }
         fn find(ranges: &mut [crate::project::GroupRange], address: u16) -> Option<&mut crate::project::GroupAddress> {
@@ -385,10 +388,25 @@ mod tests {
     }
 
     #[test]
+    fn null_ist_keine_gruppenadresse() {
+        let mut p = Project::new("Haus");
+        assert!(p.ensure_group_address(0, None).is_err());
+        assert!(p.group_ranges.is_empty());
+        // Eine Namensliste mit 0/0/0 brachte das Werkzeug frueher zum Absturz; jetzt wird die Zeile
+        // gemeldet und der Rest uebernommen.
+        let r = apply_group_names(&mut p, &read_group_names("0/0/0;Ungueltig\n0/0/1;Licht"));
+        assert_eq!(r.created, 1);
+        assert_eq!(r.unmatched.len(), 1);
+        assert!(r.unmatched[0].contains("0/0/0"), "{:?}", r.unmatched);
+        assert!(p.group_address(0).is_none());
+        assert_eq!(p.group_address(1).unwrap().name, "Licht");
+    }
+
+    #[test]
     fn namen_und_raeume_uebernehmen() {
         let mut p = Project::new("Haus");
         p.line_mut(1, 1).devices.push(Device { id: "D-1".into(), address: Some(12), name: "alt".into(), ..Default::default() });
-        p.ensure_group_address(0x0101, None);
+        p.ensure_group_address(0x0101, None).unwrap();
         let r = apply_group_names(
             &mut p,
             &read_group_names("0/1/1;Windfang Licht Status;1.001\n0/1/-;Status\n0/-/-;Licht\n0/2/9;Neu\n7/-/-;Leer\n9/3/-;Reserve"),
@@ -402,7 +420,7 @@ mod tests {
         let neun = p.group_ranges.iter().find(|g| g.start == 9 << 11).unwrap();
         assert_eq!((neun.name.as_str(), neun.ranges[0].name.as_str(), neun.ranges[0].start), ("Hauptgruppe 9", "Reserve", (9 << 11) | (3 << 8)));
         // Eine spaeter angelegte Adresse findet ihre Mittelgruppe.
-        p.ensure_group_address((9 << 11) | (3 << 8) | 4, None);
+        p.ensure_group_address((9 << 11) | (3 << 8) | 4, None).unwrap();
         assert_eq!(p.group_ranges.iter().find(|g| g.start == 9 << 11).unwrap().ranges.len(), 1);
         assert_eq!(p.group_address(0x0101).unwrap().name, "Windfang Licht Status");
         assert_eq!(p.group_ranges[0].name, "Licht");

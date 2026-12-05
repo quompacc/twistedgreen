@@ -595,7 +595,7 @@ impl Session {
         });
         let project = self.touch()?;
         if existing.is_none() {
-            project.ensure_group_address(address, datapoint.as_deref());
+            project.ensure_group_address(address, datapoint.as_deref())?;
             if let (Some(n), Some(g)) = (name.map(str::trim).filter(|n| !n.is_empty()), project.group_address_mut(address)) {
                 g.name = n.to_string();
             }
@@ -755,6 +755,10 @@ impl Session {
         let ev = evaluate(&app, &values)?;
         let report = check_image(&app, master, &mem)?;
         let mut state = device_state(&app, &values, &ev, &report)?;
+        // Vorab pruefen, damit ein Geraet nicht nur zur Haelfte uebernommen wird.
+        if state.links.values().flatten().any(|ga| *ga == 0) {
+            return Err(format!("{address}: Das Abbild verknüpft ein Objekt mit 0/0/0; das ist keine gültige Gruppenadresse."));
+        }
         if report.unexplained_bits() > 0 {
             state.notes.push(format!("{} Bit im Speicher lassen sich nicht aus dem Katalog erklären.", report.unexplained_bits()));
         }
@@ -851,7 +855,7 @@ impl Session {
             device.links = image.state.links;
             let gas: Vec<u16> = device.links.values().flatten().copied().collect();
             for ga in gas {
-                project.ensure_group_address(ga, image.datapoints.get(&ga).map(String::as_str));
+                project.ensure_group_address(ga, image.datapoints.get(&ga).map(String::as_str))?;
             }
             for n in &image.state.notes {
                 notes.push(format!("{}: {n}", image.address));
@@ -999,7 +1003,7 @@ impl Session {
             }
             let gas: Vec<u16> = device.links.values().flatten().copied().collect();
             for ga in gas {
-                project.ensure_group_address(ga, image.datapoints.get(&ga).map(String::as_str));
+                project.ensure_group_address(ga, image.datapoints.get(&ga).map(String::as_str))?;
             }
             applied += 1;
         }

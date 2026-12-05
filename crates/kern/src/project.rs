@@ -376,10 +376,14 @@ impl Project {
     }
 
     /// Stellt sicher, dass es die Gruppenadresse gibt. Fehlt sie, wird sie in der passenden
-    /// Haupt- und Mittelgruppe angelegt (die bei Bedarf ebenfalls entstehen).
-    pub fn ensure_group_address(&mut self, address: u16, datapoint_type: Option<&str>) {
+    /// Haupt- und Mittelgruppe angelegt (die bei Bedarf ebenfalls entstehen). 0/0/0 ist keine
+    /// Gruppenadresse und wird abgelehnt.
+    pub fn ensure_group_address(&mut self, address: u16, datapoint_type: Option<&str>) -> Result<(), String> {
+        if address == 0 {
+            return Err("0/0/0 ist keine gültige Gruppenadresse.".into());
+        }
         if self.group_address(address).is_some() {
-            return;
+            return Ok(());
         }
         let (main, middle) = (address >> 11, (address >> 8) & 7);
         let main_start = main << 11;
@@ -425,6 +429,7 @@ impl Project {
         };
         target.addresses.push(entry);
         target.addresses.sort_by_key(|g| g.address);
+        Ok(())
     }
 
     /// Unstimmigkeiten im Projekt, die der Benutzer kennen sollte.
