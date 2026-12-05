@@ -43,7 +43,10 @@ jobs:
       - run: cargo install cargo-packager --locked
       - name: Pakete bauen
         shell: bash
-        run: cargo packager --release -p twistedgreen-app --target ${{ matrix.target }} --formats ${{ matrix.formats }} --out-dir pakete
+        # cargo-packager baut nicht selbst, sondern verpackt die fertige Binaerdatei des Ziels.
+        run: |
+          cargo build --release -p twistedgreen-app --target ${{ matrix.target }}
+          cargo packager --release -p twistedgreen-app --target ${{ matrix.target }} --formats ${{ matrix.formats }} --out-dir pakete
         env:
           CARGO_PROFILE_RELEASE_DEBUG: '0'
           CARGO_PROFILE_RELEASE_STRIP: symbols
