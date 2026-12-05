@@ -40,9 +40,6 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
           gh release view "v$version" > /dev/null 2>&1 || gh release create "v$version" --draft --prerelease \
             --title "TwistedGreen v$version" --notes-file .github/release-notes.md || true
-      - name: Linux-Werkzeuge fuer AppImage
-        if: startsWith(matrix.os, 'ubuntu')
-        run: sudo apt-get update && sudo apt-get install -y libfuse2
       - run: cargo install cargo-packager --locked
       - name: Pakete bauen
         shell: bash
@@ -58,13 +55,15 @@ jobs:
       - name: AppImage bauen
         if: matrix.appimage
         shell: bash
-        run: cargo packager --release -p twistedgreen-app --target ${{ matrix.target }} --formats appimage --out-dir "$GITHUB_WORKSPACE/pakete"
-        env:
-          # Die AppImage-Werkzeuge sind selbst AppImages; so laufen sie auch ohne FUSE.
-          APPIMAGE_EXTRACT_AND_RUN: '1'
-          # Das strip in linuxdeploy (x86_64) ist zu alt fuer aktuelle Rust-Binaerdateien; die
-          # Binaerdatei ist ohnehin schon gestrippt.
-          NO_STRIP: 'true'
+        # cargo-packager laedt AppRun mit den Rechten 764 herunter; appimagetool verlangt 755 und bricht
+        # sonst ab. Liegt die Datei schon im Cache, laedt cargo-packager sie nicht neu.
+        run: |
+          tools="$HOME/.cache/.cargo-packager/AppImage"
+          arch=$(uname -m)
+          mkdir -p "$tools"
+          curl -fsSL -o "$tools/AppRun-$arch" "https://github.com/tauri-apps/binary-releases/releases/download/apprun-old/AppRun-$arch"
+          chmod 755 "$tools/AppRun-$arch"
+          cargo packager --release -p twistedgreen-app --target ${{ matrix.target }} --formats appimage --out-dir "$GITHUB_WORKSPACE/pakete"
       - name: RPM bauen
         if: ${{ !cancelled() && matrix.rpm }}
         shell: bash
