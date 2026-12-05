@@ -19,8 +19,6 @@ use crate::tree::{Rename, Sidebar, Target, TreeEvent, all_devices, all_groups};
 use crate::widgets::{BadgeKind, badge, de_number, editable_text, icon_colored, icon_image, mono, notice, notice_text, primary_button, splitter, tool_button};
 use crate::worker::{Core, Done, Worker};
 
-
-
 #[derive(Clone, Copy, PartialEq)]
 pub enum Tab {
     Parameter,

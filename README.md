@@ -27,8 +27,8 @@ TwistedGreen ist ein unabhängiges Projekt und steht in keiner Verbindung zur KN
 | ![Abgleich: ein geändertes Byte zwischen Projekt und Gerät](docs/bilder/abgleich.png) | ![Parameterseite in dunkler Darstellung](docs/bilder/dunkel.png) |
 | Abgleich: was eine Programmierung schreiben würde | Dunkle Darstellung |
 
-Die Bilder zeigen ein nachgestelltes Beispielprojekt mit vier Geräten (Beispieldaten nach dem Vorbild
-von MDT-Geräten).
+Die Bilder zeigen ein Beispielprojekt mit vier MDT-Geräten einer echten Anlage, aus ihren
+eingelesenen Speicherabbildern.
 
 ## Grundsatz
 
