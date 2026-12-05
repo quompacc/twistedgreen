@@ -11,3 +11,6 @@ twistedgreen-bus = { path = "../bus" }
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+
+[dev-dependencies]
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }

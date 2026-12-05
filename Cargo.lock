@@ -3598,6 +3598,7 @@ dependencies = [
  "serde_json",
  "twistedgreen-bus",
  "twistedgreen-kern",
+ "zip",
 ]
 
 [[package]]
