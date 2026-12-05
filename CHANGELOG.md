@@ -6,6 +6,8 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+## [0.3.5] – 2026-12-05
+
 ### Behoben
 
 - Absturz bei der Gruppenadresse 0/0/0 (aus einer Namensliste oder einem Geräteabbild): Jetzt eine
@@ -130,7 +132,8 @@ von MDT getestet (Masken 0701 und 0705, System 7).
   sind an echten Geräten belegt; andere werden bewusst abgelehnt.
 - Die Oberfläche gibt es nur auf Deutsch.
 
-[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.3.4...HEAD
+[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.3.5...HEAD
+[0.3.5]: https://github.com/quompacc/twistedgreen/compare/v0.3.4...v0.3.5
 [0.3.4]: https://github.com/quompacc/twistedgreen/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/quompacc/twistedgreen/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/quompacc/twistedgreen/compare/v0.3.1...v0.3.2

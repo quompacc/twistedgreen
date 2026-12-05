@@ -3591,7 +3591,7 @@ dependencies = [
 
 [[package]]
 name = "twistedgreen-api"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "chrono",
  "serde",
@@ -3603,7 +3603,7 @@ dependencies = [
 
 [[package]]
 name = "twistedgreen-app"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "dirs",
  "eframe",
@@ -3618,11 +3618,11 @@ dependencies = [
 
 [[package]]
 name = "twistedgreen-bus"
-version = "0.3.4"
+version = "0.3.5"
 
 [[package]]
 name = "twistedgreen-cli"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "clap",
  "rayon",
@@ -3634,7 +3634,7 @@ dependencies = [
 
 [[package]]
 name = "twistedgreen-kern"
-version = "0.3.4"
+version = "0.3.5"
 dependencies = [
  "base64",
  "roxmltree",
