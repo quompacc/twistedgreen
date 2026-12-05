@@ -25,7 +25,10 @@ const PARAMS: u32 = 0x4400;
 /// Packt den Testkatalog in ein Archiv, wie es die Hersteller liefern, und liest es ein.
 fn load() -> (AppProgram, Master) {
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/daten/testkatalog");
-    let file = std::env::temp_dir().join(format!("twistedgreen-testkatalog-{}.knxprod", std::process::id()));
+    // Je Aufruf eine eigene Datei: Die Tests laufen parallel im selben Prozess.
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let file = std::env::temp_dir().join(format!("twistedgreen-testkatalog-{}-{n}.knxprod", std::process::id()));
     let mut zip = zip::ZipWriter::new(std::fs::File::create(&file).unwrap());
     let options = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
     for name in ["knx_master.xml".to_string(), format!("M-7FFE/{APP}.xml")] {
