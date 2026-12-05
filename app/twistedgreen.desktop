@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TwistedGreen
+Comment=Herstellerneutrales Konfigurationswerkzeug für KNX-Anlagen
+Exec=twistedgreen-app
+Icon=twistedgreen-app
+Categories=Utility;
+Terminal=false

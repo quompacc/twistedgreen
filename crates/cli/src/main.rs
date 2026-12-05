@@ -91,8 +91,8 @@ enum Command {
         #[arg(required = true, num_args = 1..=2)]
         befehl: Vec<String>,
     },
-    /// Entwicklungsdienst: bietet die Befehle der Oberflaeche ueber HTTP an (nur fuer diesen Rechner).
-    /// Damit laeuft die Oberflaeche im gewoehnlichen Browser gegen den echten Kern, z. B. fuer Bedientests.
+    /// Entwicklungsdienst: bietet die Befehle der Sitzung (`twistedgreen_api::dispatch`) ueber HTTP an
+    /// (nur fuer diesen Rechner), z. B. fuer Skripte und Tests gegen den echten Kern.
     Dienst {
         #[arg(long, default_value_t = 1421)]
         port: u16,

@@ -6,6 +6,15 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- **Oberfläche nativ in Rust (egui)** statt Tauri + Svelte/TypeScript. Kein Web-Teil mehr: kein
+  Node.js, kein WebKitGTK; `cargo build --release` baut alles. Funktionen, Menüs, Dialoge,
+  Startschalter und gemerkte Datenquellen bleiben wie bisher. Einlesen und Programmieren laufen
+  im Hintergrund, die Oberfläche bleibt bedienbar.
+- Die Bedientests im Browser (Playwright) entfallen mit der Weboberfläche; `twistedgreen dienst`
+  bleibt als HTTP-Schnittstelle der Sitzung erhalten.
+
 ## [0.2.0] – 2026-11-29
 
 ### Neu

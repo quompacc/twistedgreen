@@ -1,7 +1,0 @@
-node_modules/
-dist/
-# Beispieldaten fuer die Entwicklung im Browser (enthalten Geraetedaten)
-dev-api/
-src-tauri/gen/
-test-results/
-playwright-report/

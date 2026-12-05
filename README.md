@@ -1,7 +1,7 @@
 # TwistedGreen
 
 Herstellerneutrales Konfigurationswerkzeug für KNX-Anlagen, für Linux (Rust-Kern, Oberfläche mit
-Tauri + Svelte). Es liest die Produktkataloge der Hersteller (`.knxprod`), zeigt Parameter und
+egui, ohne Web-Technik). Es liest die Produktkataloge der Hersteller (`.knxprod`), zeigt Parameter und
 Kommunikationsobjekte wie die ETS, verwaltet ein Projekt (Geräte, Parameter, Gruppenadressen,
 Verknüpfungen), liest Geräte über KNXnet/IP ein und kann sie programmieren.
 
@@ -27,7 +27,8 @@ TwistedGreen ist ein unabhängiges Projekt und steht in keiner Verbindung zur KN
 | ![Abgleich: ein geändertes Byte zwischen Projekt und Gerät](docs/bilder/abgleich.png) | ![Parameterseite in dunkler Darstellung](docs/bilder/dunkel.png) |
 | Abgleich: was eine Programmierung schreiben würde | Dunkle Darstellung |
 
-Die Bilder zeigen ein Beispielprojekt mit vier MDT-Geräten.
+Die Bilder zeigen ein nachgestelltes Beispielprojekt mit vier Geräten (Beispieldaten nach dem Vorbild
+von MDT-Geräten).
 
 ## Grundsatz
 
@@ -81,11 +82,11 @@ ersten Start. Unter macOS hilft nach dem Kopieren nach „Programme“ einmal
 
 ## Bauen
 
-Voraussetzungen: Rust (Edition 2024), Node.js, die Tauri-Abhängigkeiten für Linux (WebKitGTK).
+Voraussetzungen: Rust (Edition 2024). Weitere Werkzeuge oder Systembibliotheken braucht der Bau
+nicht.
 
 ```bash
-cargo build --release                 # Kern, Busanbindung, Kommandozeile `twistedgreen`
-cd app && npm install && npm run tauri build   # Oberfläche
+cargo build --release                 # Kern, Busanbindung, Kommandozeile `twistedgreen`, Oberfläche `twistedgreen-app`
 ```
 
 Kataloge (`.knxprod`) lädt man beim jeweiligen Hersteller; sie sind urheberrechtlich geschützt und
@@ -117,7 +118,6 @@ wieder zurücknehmen.
 
 ```bash
 cargo test --release
-cd app && npm test
 ```
 
 Ein Teil der Tests vergleicht mit echten Geräteabbildern und Herstellerkatalogen. Diese Daten sind

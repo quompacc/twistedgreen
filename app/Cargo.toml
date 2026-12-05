@@ -1,0 +1,43 @@
+[package]
+name = "twistedgreen-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "TwistedGreen: Oberflaeche"
+
+[[bin]]
+name = "twistedgreen-app"
+path = "src/main.rs"
+
+[dependencies]
+twistedgreen-api = { path = "../crates/api" }
+twistedgreen-kern = { path = "../crates/kern" }
+dirs = "6"
+egui = "0.38"
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "default_fonts", "glow", "persistence", "wayland", "x11"] }
+egui_extras = { version = "0.38", features = ["svg"] }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Installationspakete (Release-Workflow): `cargo packager --release -p twistedgreen-app`
+[package.metadata.packager]
+product-name = "TwistedGreen"
+identifier = "io.github.twistedgreen"
+publisher = "TwistedGreen"
+category = "Utility"
+homepage = "https://github.com/quompacc/twistedgreen"
+description = "Herstellerneutrales Konfigurationswerkzeug für KNX-Anlagen"
+long-description = "Liest Herstellerkataloge, zeigt und ändert Parameter und Verknüpfungen, liest Geräte über KNXnet/IP ein und programmiert sie. Bisher nur mit MDT-Geräten getestet; Nutzung auf eigenes Risiko."
+icons = ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+binaries = [{ path = "twistedgreen-app", main = true }]
+
+# `.rpm` (Release-Workflow): `cargo generate-rpm -p app`
+[package.metadata.generate-rpm]
+name = "twistedgreen"
+summary = "Herstellerneutrales Konfigurationswerkzeug für KNX-Anlagen"
+assets = [
+    { source = "target/release/twistedgreen-app", dest = "/usr/bin/twistedgreen-app", mode = "755" },
+    { source = "app/twistedgreen.desktop", dest = "/usr/share/applications/twistedgreen.desktop", mode = "644" },
+    { source = "app/icons/128x128.png", dest = "/usr/share/icons/hicolor/128x128/apps/twistedgreen-app.png", mode = "644" },
+]

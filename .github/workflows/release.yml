@@ -1,7 +1,7 @@
 name: Release
 
 # Baut Installationspakete fuer Linux, Windows und macOS und legt sie als Entwurf eines Releases ab
-# (Tag v<Version aus app/src-tauri/tauri.conf.json>). Veroeffentlicht wird der Entwurf von Hand.
+# (Tag v<Version aus Cargo.toml>). Veroeffentlicht wird der Entwurf von Hand.
 on:
   push:
     tags: ['v*']
@@ -17,49 +17,53 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux x64, os: ubuntu-22.04, args: '' }
-          - { name: Linux ARM64, os: ubuntu-22.04-arm, args: '' }
-          - { name: Windows x64, os: windows-latest, args: '' }
-          - { name: macOS Apple Silicon, os: macos-latest, args: '--target aarch64-apple-darwin', target: aarch64-apple-darwin }
-          - { name: macOS Intel, os: macos-latest, args: '--target x86_64-apple-darwin', target: x86_64-apple-darwin }
+          - { name: Linux x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, formats: 'deb,appimage', rpm: true }
+          - { name: Linux ARM64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, formats: 'deb,appimage', rpm: true }
+          - { name: Windows x64, os: windows-latest, target: x86_64-pc-windows-msvc, formats: 'nsis,wix' }
+          - { name: macOS Apple Silicon, os: macos-latest, target: aarch64-apple-darwin, formats: 'dmg' }
+          - { name: macOS Intel, os: macos-latest, target: x86_64-apple-darwin, formats: 'dmg' }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
-      - name: Linux-Abhaengigkeiten
-        if: startsWith(matrix.os, 'ubuntu')
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: app/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
-      - run: npm ci
-        working-directory: app
-      - uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          projectPath: app
-          tagName: v__VERSION__
-          releaseName: TwistedGreen v__VERSION__
-          releaseBody: |
-            **Nutzung auf eigenes Risiko.** Bisher nur mit Geraeten von MDT getestet (siehe README).
-
-            Die Pakete sind nicht signiert:
-            - Windows: SmartScreen warnt, "Weitere Informationen" -> "Trotzdem ausfuehren".
-            - macOS: Nach dem Kopieren nach /Programme einmal `xattr -cr /Applications/TwistedGreen.app` ausfuehren.
-            - Linux: `.deb` (Debian/Ubuntu), `.rpm` (Fedora/openSUSE) oder `.AppImage` (ueberall, ausfuehrbar machen).
-
-            Das Kommandozeilenprogramm `twistedgreen` liegt je Plattform als Archiv bei.
-          releaseDraft: true
-          prerelease: true
-          args: ${{ matrix.args }}
+          key: app-${{ matrix.target }}
+      - name: Version und Entwurf des Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          gh release view "v$version" > /dev/null 2>&1 || gh release create "v$version" --draft --prerelease \
+            --title "TwistedGreen v$version" --notes-file .github/release-notes.md || true
+      - run: cargo install cargo-packager --locked
+      - name: Pakete bauen
+        shell: bash
+        run: cargo packager --release -p twistedgreen-app --target ${{ matrix.target }} --formats ${{ matrix.formats }} --out-dir pakete
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: '0'
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+      - name: RPM bauen
+        if: matrix.rpm
+        shell: bash
+        run: |
+          cargo install cargo-generate-rpm --locked
+          cargo build --release -p twistedgreen-app
+          cargo generate-rpm -p app -o pakete/
+        env:
+          CARGO_PROFILE_RELEASE_DEBUG: '0'
+          CARGO_PROFILE_RELEASE_STRIP: symbols
+      - name: An den Release haengen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          gh release upload "v$VERSION" pakete/*.deb pakete/*.rpm pakete/*.AppImage pakete/*.dmg pakete/*.exe pakete/*.msi --clobber
 
   cli:
     name: Kommandozeile (${{ matrix.target }})
@@ -91,7 +95,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          version=$(sed -n 's/^ *"version": *"\(.*\)",/\1/p' app/src-tauri/tauri.conf.json | head -1)
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           name=twistedgreen-cli-$version-${{ matrix.target }}
           mkdir "$name"
           cp LICENSE README.md "$name/"

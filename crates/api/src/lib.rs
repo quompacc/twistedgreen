@@ -3,7 +3,7 @@
 //! Eine `Session` kennt die Datenquellen (Katalogordner, Ordner mit Geraeteabbildern), haelt
 //! geladene Applikationen vor und liefert fertig aufbereitete, serialisierbare Daten. Sie weiss
 //! nichts von einem bestimmten Oberflaechen-Baukasten: Dieselben Funktionen bedienen die
-//! Tauri-Anwendung und die Kommandozeile.
+//! Anwendung (`app`, egui) und die Kommandozeile.
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};

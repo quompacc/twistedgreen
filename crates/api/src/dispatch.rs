@@ -1,8 +1,8 @@
-//! Eine einzige Befehlsschnittstelle fuer alle Oberflaechen.
+//! Befehlsschnittstelle der Sitzung: Befehl als Name plus JSON-Argumente.
 //!
-//! Die Tauri-Anwendung und der Entwicklungsdienst (`knx dienst`) reichen Befehle als Name plus
-//! JSON-Argumente herein. So gibt es genau eine Stelle, an der steht, was die Oberflaeche vom Kern
-//! verlangen kann, und die Bedientests laufen gegen denselben Code wie die Anwendung.
+//! Der Entwicklungsdienst (`twistedgreen dienst`) reicht Befehle so herein. Die Anwendung ruft die
+//! `Session` direkt auf, benutzt aber dieselben Befehlsnamen fuer ihr Protokoll und
+//! `changes_settings`, um nach Aenderungen der Quellen die Einstellungen zu speichern.
 
 use std::path::Path;
 
