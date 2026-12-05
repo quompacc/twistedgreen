@@ -532,27 +532,59 @@ fn param_row(ui: &mut Ui, n: &ParamView, editable: bool, cols: &Columns, width: 
             ui.label(RichText::new(s).color(p.muted));
         }
     });
-    row.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 10.0;
-        ui.set_min_height(30.0);
-        if n.changed {
-            ui.label(RichText::new(format!("Standard: {}", standard(n))).size(12.5).color(p.muted));
-            if locked.is_none() {
-                let r = ui
-                    .add(egui::Button::new(crate::widgets::icon_image("reset", 15.0, p.muted)).frame_when_inactive(false))
-                    .on_hover_text("Auf den Standardwert zurücksetzen");
-                if r.clicked() {
-                    set(&n.default_raw);
+    // Standardwert und Marken. Passen die Marken nicht mehr neben den Standardwert, stehen sie
+    // darunter; ein Rahmen laesst sich nicht stueckweise umbrechen.
+    let mut tags: Vec<(&str, &str)> = Vec::new();
+    if editable && let Some(lock) = &n.lock {
+        tags.push(("gesperrt", lock));
+    }
+    if n.project_only {
+        tags.push((
+            "nur im Projekt",
+            "Dieser Wert steht nur im Projekt und nicht im Gerät. Bei eingelesenen Geräten ist er aus dem Speicherinhalt erschlossen.",
+        ));
+    }
+    let painter = row.painter().clone();
+    let measure = |t: &str| painter.layout_no_wrap(t.to_string(), FontId::proportional(12.5), p.muted).size().x;
+    let first = if n.changed { measure(&format!("Standard: {}", standard(n))) + 40.0 } else { 0.0 };
+    let tags_width: f32 = tags.iter().map(|(t, _)| measure(t) + 24.0).sum();
+    let rest = row.available_width().max(120.0);
+    let below = n.changed && !tags.is_empty() && first + tags_width > rest;
+    row.allocate_ui_with_layout(vec2(rest, 30.0), Layout::top_down(Align::Min), |ui| {
+        ui.spacing_mut().item_spacing = vec2(10.0, 4.0);
+        let tag_row = |ui: &mut Ui| {
+            for (text, tip) in &tags {
+                tag(ui, text).on_hover_text(*tip);
+            }
+        };
+        ui.horizontal(|ui| {
+            ui.set_min_height(30.0);
+            if n.changed {
+                // Ein langer Standardwert bricht um, damit der Knopf daneben sichtbar bleibt.
+                let text = RichText::new(format!("Standard: {}", standard(n))).size(12.5).color(p.muted);
+                let needed = measure(text.text()) + 2.0;
+                if needed + 34.0 <= rest {
+                    ui.label(text);
+                } else {
+                    ui.allocate_ui_with_layout(vec2((rest - 34.0).max(60.0), 0.0), Layout::top_down(Align::Min), |ui| {
+                        ui.add(egui::Label::new(text).wrap());
+                    });
+                }
+                if locked.is_none() {
+                    let r = ui
+                        .add(egui::Button::new(crate::widgets::icon_image("reset", 15.0, p.muted)).frame_when_inactive(false))
+                        .on_hover_text("Auf den Standardwert zurücksetzen");
+                    if r.clicked() {
+                        set(&n.default_raw);
+                    }
                 }
             }
-        }
-        if editable && let Some(lock) = &n.lock {
-            tag(ui, "gesperrt").on_hover_text(lock);
-        }
-        if n.project_only {
-            tag(ui, "nur im Projekt").on_hover_text(
-                "Dieser Wert steht nur im Projekt und nicht im Gerät. Bei eingelesenen Geräten ist er aus dem Speicherinhalt erschlossen.",
-            );
+            if !below {
+                tag_row(ui);
+            }
+        });
+        if below {
+            ui.horizontal(tag_row);
         }
     });
     let height = row.min_rect().height().max(32.0) + 8.0;
@@ -643,7 +675,7 @@ fn tag(ui: &mut Ui, text: &str) -> egui::Response {
         .stroke(Stroke::new(1.0, p.line_strong))
         .corner_radius(CornerRadius::same(3))
         .inner_margin(Margin::symmetric(6, 0))
-        .show(ui, |ui| ui.label(RichText::new(text).size(12.5).color(p.muted)))
+        .show(ui, |ui| ui.add(egui::Label::new(RichText::new(text).size(12.5).color(p.muted)).extend()))
         .response
         .on_hover_cursor(CursorIcon::Help)
 }
