@@ -7,13 +7,19 @@ use std::panic::AssertUnwindSafe;
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use twistedgreen_api::{Session, dispatch};
+use twistedgreen_api::Session;
 
 use crate::app::App;
 
 /// Was nach einem Auftrag mit der Oberflaeche geschieht.
 pub type Done = Box<dyn FnOnce(&mut App) + Send>;
 type Job = Box<dyn FnOnce(&mut Core) -> Done + Send>;
+
+/// Befehle, nach denen sich die gemerkten Einstellungen (Quellen, zuletzt geoeffnetes Projekt)
+/// geaendert haben koennen.
+fn changes_settings(command: &str) -> bool {
+    matches!(command, "set_sources" | "project_open" | "project_save" | "project_close")
+}
 
 /// Die Sitzung samt dem, was der Faden ausser ihr braucht.
 pub struct Core {
@@ -22,7 +28,7 @@ pub struct Core {
 }
 
 impl Core {
-    /// Ein Aufruf der Sitzung. `command` ist sein Name wie in `twistedgreen_api::dispatch`: fuer das
+    /// Ein Aufruf der Sitzung. `command` ist sein Name (wie die Methode der Sitzung): fuer das
     /// Protokoll (`KNX_APP_PROTOKOLL`) und um nach Aenderungen der Quellen oder des Projekts die
     /// Einstellungen zu speichern.
     pub fn call<T>(&mut self, command: &str, f: impl FnOnce(&mut Session) -> Result<T, String>) -> Result<T, String> {
@@ -33,7 +39,7 @@ impl Core {
                 Err(e) => eprintln!("[twistedgreen-app] {command}: FEHLER {e}"),
             }
         }
-        if result.is_ok() && dispatch::changes_settings(command) {
+        if result.is_ok() && changes_settings(command) {
             self.persist()?;
         }
         result

@@ -91,26 +91,6 @@ enum Command {
         #[arg(required = true, num_args = 1..=2)]
         befehl: Vec<String>,
     },
-    /// Entwicklungsdienst: bietet die Befehle der Sitzung (`twistedgreen_api::dispatch`) ueber HTTP an
-    /// (nur fuer diesen Rechner), z. B. fuer Skripte und Tests gegen den echten Kern.
-    Dienst {
-        #[arg(long, default_value_t = 1421)]
-        port: u16,
-        #[arg(long, num_args = 1..)]
-        katalog: Vec<PathBuf>,
-        #[arg(long)]
-        abbilder: Option<PathBuf>,
-        #[arg(long)]
-        schalter: Option<PathBuf>,
-        #[arg(long)]
-        projekt: Option<PathBuf>,
-        /// KNXnet/IP-Schnittstelle zum Bus (IP-Adresse, wahlweise mit :Port)
-        #[arg(long)]
-        schnittstelle: Option<String>,
-        /// Programmieren freigeben. Ohne diese Angabe kann die Sitzung nur lesen.
-        #[arg(long)]
-        programmieren: bool,
-    },
     /// Uebernimmt Sollstaende aus Abbildern (z. B. aus einer Planung) ins Projekt und speichert es.
     /// Der eingelesene Stand der Geraete bleibt Grundlage; je Geraet steht danach, wie viele Bytes
     /// eine Programmierung schreiben wuerde.
@@ -400,9 +380,6 @@ fn main() -> ExitCode {
         Command::Maske { id, katalog } => report(maske(&id, &katalog)),
         Command::App { id, katalog } => report(app(&id, &katalog)),
         Command::Api { katalog, abbilder, schalter, projekt, befehl } => report(api(katalog, abbilder, schalter, projekt, &befehl)),
-        Command::Dienst { port, katalog, abbilder, schalter, projekt, schnittstelle, programmieren } => {
-            report(dienst(port, katalog, abbilder, schalter, projekt, schnittstelle, programmieren))
-        }
         Command::Bus { befehl } => report(bus(befehl)),
         Command::Sollstand { projekt, soll, soll_schalter, soll_werte, katalog, abbilder, schalter } => {
             report(sollstand(&projekt, &soll, soll_schalter.as_deref(), soll_werte.as_deref(), katalog, abbilder, schalter))
@@ -889,45 +866,5 @@ fn namen(projekt: &Path, gruppenadressen: Option<&Path>, geraete: Option<&Path>,
     }
     let saved = session.project_save(None)?;
     println!("Gespeichert: {}", saved.display());
-    Ok(())
-}
-
-fn dienst(
-    port: u16,
-    katalog: Vec<PathBuf>,
-    abbilder: Option<PathBuf>,
-    schalter: Option<PathBuf>,
-    projekt: Option<PathBuf>,
-    schnittstelle: Option<String>,
-    programmieren: bool,
-) -> Result<(), String> {
-    let mut session =
-        twistedgreen_api::Session::new(twistedgreen_api::Sources { catalogs: katalog, dumps: abbilder, switches: schalter, project: projekt, gateway: schnittstelle });
-    session.programming = programmieren;
-    // Nur auf der lokalen Schleife: Der Dienst liest und schreibt Dateien im Namen des Aufrufers.
-    let server = tiny_http::Server::http(("127.0.0.1", port)).map_err(|e| format!("Port {port}: {e}"))?;
-    eprintln!("Entwicklungsdienst auf http://127.0.0.1:{port}/api/call");
-    let header = tiny_http::Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap();
-    for mut request in server.incoming_requests() {
-        let mut body = String::new();
-        let _ = request.as_reader().read_to_string(&mut body);
-        let answer = if request.url() == "/api/ping" {
-            serde_json::json!({ "ok": true })
-        } else if request.url() == "/api/call" {
-            match serde_json::from_str::<serde_json::Value>(&body) {
-                Ok(v) => {
-                    let command = v["command"].as_str().unwrap_or("");
-                    match twistedgreen_api::dispatch::call(&mut session, command, &v["args"]) {
-                        Ok(value) => serde_json::json!({ "ok": value }),
-                        Err(error) => serde_json::json!({ "error": error }),
-                    }
-                }
-                Err(e) => serde_json::json!({ "error": format!("Anfrage nicht lesbar: {e}") }),
-            }
-        } else {
-            serde_json::json!({ "error": "unbekannte Adresse" })
-        };
-        let _ = request.respond(tiny_http::Response::from_string(answer.to_string()).with_header(header.clone()));
-    }
     Ok(())
 }

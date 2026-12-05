@@ -19,7 +19,6 @@ use twistedgreen_kern::view::{ObjectView, ViewNode, build_objects, build_view};
 use serde::{Deserialize, Serialize};
 
 pub mod bus;
-pub mod dispatch;
 pub mod program;
 pub mod project;
 pub use project::{Finding, GroupAddressEntry, GroupAddressUse, ProjectOverview};

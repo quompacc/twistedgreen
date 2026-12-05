@@ -6,14 +6,21 @@ Alle nennenswerten Änderungen an TwistedGreen. Format nach
 
 ## [Unveröffentlicht]
 
+## [0.3.0] – 2026-12-05
+
 ### Geändert
 
 - **Oberfläche nativ in Rust (egui)** statt Tauri + Svelte/TypeScript. Kein Web-Teil mehr: kein
   Node.js, kein WebKitGTK; `cargo build --release` baut alles. Funktionen, Menüs, Dialoge,
   Startschalter und gemerkte Datenquellen bleiben wie bisher. Einlesen und Programmieren laufen
   im Hintergrund, die Oberfläche bleibt bedienbar.
-- Die Bedientests im Browser (Playwright) entfallen mit der Weboberfläche; `twistedgreen dienst`
-  bleibt als HTTP-Schnittstelle der Sitzung erhalten.
+- Neues Programmsymbol: verdrillte Ader in KNX-Grün.
+- Installationspakete entstehen mit `cargo-packager` und `cargo-generate-rpm` statt mit Tauri.
+
+### Entfernt
+
+- Die Weboberfläche samt Bedientests im Browser (Playwright) und der Entwicklungsdienst
+  `twistedgreen dienst`, über den der Browser mit dem Kern sprach.
 
 ## [0.2.0] – 2026-11-29
 
@@ -77,7 +84,8 @@ von MDT getestet (Masken 0701 und 0705, System 7).
   sind an echten Geräten belegt; andere werden bewusst abgelehnt.
 - Die Oberfläche gibt es nur auf Deutsch.
 
-[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.2.0...HEAD
+[Unveröffentlicht]: https://github.com/quompacc/twistedgreen/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/quompacc/twistedgreen/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/quompacc/twistedgreen/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/quompacc/twistedgreen/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/quompacc/twistedgreen/releases/tag/v0.1.0
