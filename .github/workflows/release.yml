@@ -17,8 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Linux x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, formats: 'deb,appimage', rpm: true }
-          - { name: Linux ARM64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, formats: 'deb,appimage', rpm: true }
+          - { name: Linux x64, os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, formats: 'deb', appimage: true, rpm: true }
+          - { name: Linux ARM64, os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, formats: 'deb', appimage: true, rpm: true }
           - { name: Windows x64, os: windows-latest, target: x86_64-pc-windows-msvc, formats: 'nsis,wix' }
           - { name: macOS Apple Silicon, os: macos-latest, target: aarch64-apple-darwin, formats: 'dmg' }
           - { name: macOS Intel, os: macos-latest, target: x86_64-apple-darwin, formats: 'dmg' }
@@ -52,12 +52,21 @@ jobs:
           # Absoluter Pfad: Ein relativer gilt fuer cargo-packager ab app/, nicht ab hier.
           cargo packager --release -p twistedgreen-app --target ${{ matrix.target }} --formats ${{ matrix.formats }} --out-dir "$GITHUB_WORKSPACE/pakete"
         env:
-          # Die AppImage-Werkzeuge sind selbst AppImages; so laufen sie auch ohne FUSE.
-          APPIMAGE_EXTRACT_AND_RUN: '1'
           CARGO_PROFILE_RELEASE_DEBUG: '0'
           CARGO_PROFILE_RELEASE_STRIP: symbols
+      # Eigener Schritt: Scheitert das AppImage, kommen .deb und .rpm trotzdem an den Release.
+      - name: AppImage bauen
+        if: matrix.appimage
+        shell: bash
+        run: cargo packager --release -p twistedgreen-app --target ${{ matrix.target }} --formats appimage --out-dir "$GITHUB_WORKSPACE/pakete"
+        env:
+          # Die AppImage-Werkzeuge sind selbst AppImages; so laufen sie auch ohne FUSE.
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+          # Das strip in linuxdeploy (x86_64) ist zu alt fuer aktuelle Rust-Binaerdateien; die
+          # Binaerdatei ist ohnehin schon gestrippt.
+          NO_STRIP: 'true'
       - name: RPM bauen
-        if: matrix.rpm
+        if: ${{ !cancelled() && matrix.rpm }}
         shell: bash
         run: |
           cargo install cargo-generate-rpm --locked
@@ -67,6 +76,7 @@ jobs:
           CARGO_PROFILE_RELEASE_DEBUG: '0'
           CARGO_PROFILE_RELEASE_STRIP: symbols
       - name: An den Release haengen
+        if: ${{ !cancelled() }}
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
